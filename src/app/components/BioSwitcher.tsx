@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, Fragment } from 'react'
 import Image from 'next/image'
+import ExternalLink from './ExternalLink'
 
 export interface BioBlock {
   slug: string
@@ -11,7 +12,7 @@ export interface BioBlock {
   image_path: string
   image_hd_path?: string | null
   image_alt: string
-  credits: Array<{ role: string; name: string }>
+  credits: Array<{ role: string; name: string; url?: string | null }>
 }
 
 interface BioSwitcherProps {
@@ -88,9 +89,23 @@ export default function BioSwitcher({ blocks }: BioSwitcherProps) {
 
               {block.credits.length > 0 && (
                 <p className="text-xs text-muted">
-                  {block.credits
-                    .map((c) => `${c.role.charAt(0).toUpperCase() + c.role.slice(1)} : ${c.name}`)
-                    .join(' · ')}
+                  {block.credits.map((c, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && ' · '}
+                      {c.role.charAt(0).toUpperCase() + c.role.slice(1)} :{' '}
+                      {c.url ? (
+                        <ExternalLink
+                          href={c.url}
+                          showArrow={false}
+                          className="underline decoration-1 underline-offset-2 hover:text-accent"
+                        >
+                          {c.name}
+                        </ExternalLink>
+                      ) : (
+                        c.name
+                      )}
+                    </Fragment>
+                  ))}
                 </p>
               )}
 

@@ -152,7 +152,7 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 105 | `src/app/components/ReleaseSwitcher.tsx:185` | `Aller à {release.title}` | `aria-label` de chaque point de navigation releases | A | `releases.carousel.nav.goto` | [a11y] [interp] | non |
 | 106 | `src/app/components/EmbedPlayer.tsx:116` | `Lire : {asset.title}` | `aria-label` du bouton play du lecteur | A | `player.play.label` | [a11y] [interp] | non |
 | 107 | `src/app/components/EmbedPlayer.tsx:94` | `{asset.title}` | Attribut `title` de l'iframe (lecture d'écran) | C | `release.{slug}.embed.title` | [a11y] | non |
-| 108 | `src/app/components/ExternalLink.tsx:28` | `(opens in a new tab)` | Texte sr-only signalant l'ouverture dans un nouvel onglet | A | `external_link.new_tab` | [a11y] ⚠️ DETTE A11Y — English sur site français | non |
+| 108 | `src/app/components/ExternalLink.tsx:28` | `(s'ouvre dans un nouvel onglet)` | Texte sr-only signalant l'ouverture dans un nouvel onglet | A | `external_link.new_tab` | [a11y] | non |
 | 109 | `src/components/AtelierGate.tsx:11` | `Ton lien a expiré — redemande-en un ci-dessous.` | Message d'erreur lien expiré (paramètre URL `expired_link`) | A | `atelier.gate.error.expired_link` | — | non |
 | 110 | `src/components/AtelierGate.tsx:12` | `Lien invalide — redemande-en un ci-dessous.` | Message d'erreur code manquant (paramètre URL `missing_code`) | A | `atelier.gate.error.missing_code` | — | non |
 | 111 | `src/components/AtelierGate.tsx:51-54` | `Atelier` | Titre h2 de la section porte de l'Atelier | A | `atelier.gate.heading` | — | non |
@@ -204,6 +204,11 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 157 | `src/app/api/contact/route.ts:199` | `Envoyé depuis le formulaire de qiwichee.com` | Pied de mail de notification | A | `mail.contact.footer` | [mail] | non |
 | 158 | `src/app/api/contact/route.ts:198` | `Référence : {id}` | Ligne de référence en bas du mail | A | `mail.contact.ref` | [interp] [mail] | non |
 | 159 | `src/lib/mailService.ts:155` | `Contact qiwichee.com` | Nom d'affichage dans le champ From du mail de notification | A | `mail.from.display_name` | [mail] | non |
+| 160 | `src/app/components/SiteNav.tsx` | `Concerts` | Lien nav vers `/#concerts` (nouveau) | A | `nav.concerts` | — | non |
+| 161 | `src/app/components/SiteNav.tsx` | `Atelier` | Lien nav vers `/#atelier` (nouveau) | A | `nav.atelier` | — | non |
+| 162 | `src/app/components/SiteNav.tsx` | `Navigation principale` | `aria-label` du `<nav>` principal — remplace la dette `"Primary"` | A | `nav.primary.aria_label` | [a11y] | non |
+| 163 | `src/app/components/MobileMenu.tsx` | `Ouvrir le menu` | `aria-label` du bouton burger (état fermé) | A | `nav.burger.open` | [a11y] | non |
+| 164 | `src/app/components/MobileMenu.tsx` | `Fermer le menu` | `aria-label` du bouton burger (état ouvert) | A | `nav.burger.close` | [a11y] | non |
 
 ---
 

@@ -1,9 +1,16 @@
 import { createClient } from '@/lib/supabase/server'
 import { ARTIST_SLUG } from '@/lib/constants'
 import { z } from 'zod'
+import { safeHttpsUrl } from '@/lib/url/safeHttpsUrl'
 import BioSwitcher from './BioSwitcher'
 
-const creditsSchema = z.array(z.object({ role: z.string(), name: z.string() }))
+const creditsSchema = z.array(
+  z.object({
+    role: z.string(),
+    name: z.string(),
+    url: z.string().nullable().optional().transform(safeHttpsUrl),
+  }),
+)
 
 const bioBlockSchema = z.object({
   slug: z.string(),

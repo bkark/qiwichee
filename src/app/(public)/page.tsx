@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import AtelierGate from "@/components/AtelierGate";
 import MusicSection from "@/app/components/MusicSection";
 import BioSection from "@/app/components/BioSection";
+import ConcertsSection from "@/app/components/ConcertsSection";
 const LULLABIES_YOUTUBE_ID = 'L0mHWXa2UyQ'
 
 // ─────────────────────────────────────────────────────────────
@@ -130,6 +131,12 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             Autrice-compositrice-interprète indépendante. Pop alternative, en français et en anglais.
           </p>
         </section>
+
+        <ConcertsSection
+          artistSlug="qiwichee"
+          artistName={artist.name}
+          artistUrl={artist.url}
+        />
 
         <AtelierGate initialError={error} />
 

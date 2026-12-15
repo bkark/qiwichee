@@ -25,7 +25,7 @@ export default function ExternalLink({
     >
       {children}
       {showArrow && <span aria-hidden="true"> ↗</span>}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>
     </a>
   );
 }

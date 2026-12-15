@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Test d'intégration YouTube — Qiwi Chee</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; height: 9rem; font-family: monospace; }
+  .row { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; align-items: center; margin: 1.5rem 0; }
+  iframe { width: 100%; aspect-ratio: 16/9; border: 1px solid #ccc; }
+  .bad { color: #b00020; font-weight: 600; }
+  code { background: #f2f2f2; padding: 0 .3em; }
+</style>
+</head>
+<body>
+<h1>Test d'intégration YouTube</h1>
+<p>Une ligne par chanson : <code>Titre | identifiant ou adresse YouTube</code>.
+   L'adresse complète marche aussi, l'identifiant est extrait tout seul.</p>
+<p><strong>Témoin :</strong> la 1ʳᵉ ligne (Lullabies) DOIT jouer. Si elle affiche l'erreur 153,
+   c'est la page de test qui est mal ouverte (voir les instructions), pas les vidéos.</p>
+<textarea id="list">Lullabies (témoin) | L0mHWXa2UyQ
+Flatline |
+Espresso Martini |
+Seek the Light |
+Talk to your friend |
+At the seams |
+idwry |
+Une dernière chose |
+Dilemma |</textarea>
+<p><button id="go">Afficher les lecteurs</button></p>
+<div id="out"></div>
+<script>
+  // Extrait un identifiant de 11 caractères depuis un ID ou une adresse YouTube.
+  function extractId(raw) {
+    const s = raw.trim();
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    if (m) return { id: m[1], warn: null };
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return { id: s, warn: null };
+    if (/^[A-Za-z0-9_-]{12,}$/.test(s)) return { id: s.slice(0, 11), warn: 'trop long (' + s.length + ' caractères) — testé avec les 11 premiers' };
+    return null;
+  }
+  document.getElementById('go').onclick = () => {
+    const out = document.getElementById('out');
+    out.textContent = '';
+    for (const line of document.getElementById('list').value.split('\n')) {
+      const [title, raw = ''] = line.split('|');
+      if (!title.trim()) continue;
+      const row = document.createElement('div');
+      row.className = 'row';
+      const label = document.createElement('div');
+      const parsed = raw.trim() ? extractId(raw) : null;
+      label.innerHTML = '<strong></strong><br><code></code><br><span class="bad"></span>';
+      label.querySelector('strong').textContent = title.trim();
+      row.appendChild(label);
+      if (!parsed) {
+        label.querySelector('code').textContent = raw.trim() ? 'identifiant illisible' : '(vide)';
+        out.appendChild(row);
+        continue;
+      }
+      label.querySelector('code').textContent = parsed.id;
+      if (parsed.warn) label.querySelector('.bad').textContent = parsed.warn;
+      const f = document.createElement('iframe');
+      // Mêmes réglages que EmbedPlayer.tsx sur le site.
+      f.src = 'https://www.youtube-nocookie.com/embed/' + parsed.id;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.title = title.trim();
+      row.appendChild(f);
+      out.appendChild(row);
+    }
+  };
+</script>
+</body>
+</html>

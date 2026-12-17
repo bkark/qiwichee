@@ -54,9 +54,21 @@ Bassim's chat assistant reads this folder instead of copy-pasted terminal output
   labels: `plan` (file list before writing) · `question` (when blocked) ·
   `report` (end of a step).
 - Each file starts with: brief path + step, branch, last commit (`git log -1 --oneline`).
+- **Timestamp** : always run `date +%F_%H%M` to get the timestamp — never guess it.
 - `report` must include: files created/modified/deleted, every check you ran with
-  its RAW output (not a summary), what you did NOT verify, and open questions.
-  Save the full diff next to it: `git --no-pager diff HEAD > docs/journal/<same prefix>_diff.txt`
+  its RAW output (not a summary), `git status --short` output, what you did NOT
+  verify, and open questions. Mandatory checks every report must run:
+  ```
+  npm run build
+  npm run lint
+  grep -rnE '#[0-9a-fA-F]{3,6}' src/   # zero hits in .ts/.tsx = OK; hits in globals.css are expected
+  git status --short
+  ```
+  Save the full diff next to it:
+  ```
+  git add -N <each new file>   # intent-to-add so new files appear in the diff
+  git --no-pager diff HEAD > docs/journal/<same prefix>_diff.txt
+  ```
 - Never overwrite or delete a journal file. Never write secrets or env values
   (no content of .env*, no keys, no passwords).
 - The journal is a report, not a source of truth: the code is. Don't write

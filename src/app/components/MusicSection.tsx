@@ -22,6 +22,7 @@
 import { getSongs } from '@/lib/modules/catalogue/client'
 import type { ShareDeepLinkConfig, ShareIdentity } from '@/lib/modules/share/types'
 import { shareUiLabels, songShareLabels } from '@/lib/modules/share/labels'
+import { PLATFORM_WORDMARK } from '@/lib/modules/share/platform'
 import SongSwitcher from './SongSwitcher'
 import ExternalLink from './ExternalLink'
 import BrandIcon, { type BrandName } from './BrandIcon'
@@ -45,10 +46,6 @@ const copy = {
   // (avec pattern_path / palette). PAS 3b : un domaine ne se traduit pas.
   shareDomain: 'qiwichee.com',
 }
-
-// Constante de PLATEFORME — pas une chaîne d'artiste, pas un TODO 3b.
-// Chaque carte partagée par n'importe quel artiste Résonance porte ce nom.
-const PLATFORM_WORDMARK = 'Résonance'
 
 interface MusicSectionProps {
   artistSlug: string

@@ -209,6 +209,11 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 162 | `src/app/components/SiteNav.tsx` | `Navigation principale` | `aria-label` du `<nav>` principal — remplace la dette `"Primary"` | A | `nav.primary.aria_label` | [a11y] | non |
 | 163 | `src/app/components/MobileMenu.tsx` | `Ouvrir le menu` | `aria-label` du bouton burger (état fermé) | A | `nav.burger.open` | [a11y] | non |
 | 164 | `src/app/components/MobileMenu.tsx` | `Fermer le menu` | `aria-label` du bouton burger (état ouvert) | A | `nav.burger.close` | [a11y] | non |
+| 165 | `src/lib/modules/share/labels.ts` | `Partager le concert du {date}` | `aria-label` du bouton partage sur un concert (gabarit {date}) | A | `concert.share.action.aria` | [a11y] [interp] | oui |
+| 166 | `src/lib/modules/share/labels.ts` | `{name} en concert` | Kicker imprimé sur la carte de partage, au-dessus de la date | A | `concert.share.card.kicker` | [interp] | oui |
+| 167 | `src/lib/modules/share/labels.ts` | `avec` | Préfixe de la liste des artistes invités sur la carte de partage | A | `concert.share.card.lineup_prefix` | — | oui |
+| 168 | `src/lib/modules/share/labels.ts` | `{name} en concert — {date}` | Titre passé à l'OS lors du partage natif (gabarit) | A | `concert.share.title` | [interp] | oui |
+| 169 | `src/lib/modules/share/labels.ts` | `{name} en concert le {date}, {venue}.` | Texte passé à l'OS lors du partage natif (gabarit) | A | `concert.share.text` | [interp] | oui |
 
 ---
 
@@ -216,12 +221,12 @@ Scopes principaux dérivés de la structure réelle du produit :
 
 | Couche | Nb de chaînes uniques | Décision produit |
 |---|---|---|
-| **A** | 108 | Ira dans `fr.json` / `en.json` — non éditable par l'artiste |
+| **A** | 113 | Ira dans `fr.json` / `en.json` — non éditable par l'artiste |
 | **B** | 22 | Ira dans `site_copy` — **éditable par l'artiste**. C'est la taille de l'éditeur. |
 | **C** | 29 | Tables dédiées + traductions — éditable via écran artiste |
-| **Total** | **159** | |
+| **Total** | **164** | |
 
-**Fichiers touchés** (contenant au moins une chaîne affichée) : **16**
+**Fichiers touchés** (contenant au moins une chaîne affichée) : **17**
 
 ```
 src/app/layout.tsx
@@ -243,6 +248,7 @@ src/lib/fanStatus.ts
 src/data/releases.ts
 src/app/api/contact/route.ts
 src/lib/mailService.ts
+src/lib/modules/share/labels.ts  ← déjà extrait
 ```
 
 (19 fichiers au total, dont 3 sans chaînes affichées : `src/lib/cities.ts`, `src/lib/media/types.ts`, `src/lib/media/mediaService.ts`, routes d'auth, middleware.)

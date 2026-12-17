@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Mémoire locale de Claude Code — jamais versionnée
 memory/
+
+# Journal de session Claude Code ↔ assistant — jamais versionné
+docs/journal/

@@ -46,3 +46,18 @@ SEO + WCAG 2.1 AA accessibility + AI-agent discoverability are ONE layer, not th
 
 ## Legal flag (later)
 European Accessibility Act enforceable since 28 June 2025. Microenterprise exemption likely applies now; expires when consumer-facing ticketing/e-commerce is added. Lawyer territory.
+
+## Session journal — docs/journal/ (read by the chat assistant)
+Bassim's chat assistant reads this folder instead of copy-pasted terminal output.
+- At each CHECKPOINT, write ONE new Markdown file:
+  `docs/journal/<YYYY-MM-DD_HHMM>_<branch>_<label>.md`
+  labels: `plan` (file list before writing) · `question` (when blocked) ·
+  `report` (end of a step).
+- Each file starts with: brief path + step, branch, last commit (`git log -1 --oneline`).
+- `report` must include: files created/modified/deleted, every check you ran with
+  its RAW output (not a summary), what you did NOT verify, and open questions.
+  Save the full diff next to it: `git --no-pager diff HEAD > docs/journal/<same prefix>_diff.txt`
+- Never overwrite or delete a journal file. Never write secrets or env values
+  (no content of .env*, no keys, no passwords).
+- The journal is a report, not a source of truth: the code is. Don't write
+  "verified" for something you didn't actually run.

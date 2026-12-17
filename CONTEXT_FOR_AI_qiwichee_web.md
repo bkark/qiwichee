@@ -1,24 +1,23 @@
 # Résonance — AI Context File
 > Paste/upload this at the start of any new conversation to resume instantly.
 
-**Last updated:** 2026-12-15 (soir) — **LA PAUSE MARCHE. LE BANC DE TEST MENTAIT. LE CONCERT EST EN LIGNE.**
-Reprise après deux mois et demi sans session. (1) La bascule Bandcamp → YouTube faite
-EN DONNÉE, sans une ligne de code : 9 chansons, pause en un appui sur mobile. (2) La
-découverte qui l'a débloquée : l'erreur 153 venait de NOTRE méthode de test (onglet
-direct = aucun referrer), pas des vidéos. (3) Section Concerts LIVRÉE (`d9d8fd5`) :
-à venir + passés (les passés RESTENT — preuve d'activité scénique), affiche de
-@pourpreu, JSON-LD MusicEvent, lien du photographe, menu burger mobile. Testé sur
-téléphone en preview. (4) ⚠️ `~/sync_resonance.sh` a ÉCRASÉ le contexte fusionné par
-l'ancienne copie (`71aa1f1`) — restauré depuis `7414f1f` (learning 57).
+**Last updated:** 2026-09-30 — **UN SEUL HÔTE PUBLIC. UN SECRET TOURNÉ. UNE CARTE.**
+Trois sessions le même jour : (1) le domaine canonique basculé sur `qiwichee.com`
+sans écrire une ligne de code, (2) la rotation du mot de passe SMTP menée de bout en
+bout, (3) aucune ligne de code — la mise en ordre des trois documents qui décrivaient
+le même territoire sans le savoir.
+Ce qui compte : le site a enfin UNE adresse, le secret exposé le 13/09 est mort côté
+SMTP, et le plan de présence est reconnu pour ce qu'il est — un GRAPHE DE DÉPENDANCES
+par artiste, c'est-à-dire la spécification du module Présence.
 **Status:** qiwichee.com LIVE ✅ · **DOMAINE CANONIQUE ✅ (apex seul, 301 partout)** ·
 Atelier ✅ · Magic links ✅ · Keepalive CRON ✅ · Release-switcher ✅ · BIO ✅ ·
 CONTACT PRO ✅ · Champ tél. ✅ · SPF+DKIM+DMARC ✅ · Motif dessiné ✅ ·
-NAV DANS LE LAYOUT ✅ · SHARE CARD ✅ · **OAC YOUTUBE ✅ (vérifié 30/09)** · **CARROUSEL SUR YOUTUBE ✅ (15/12, 9/9)** · **CONCERTS ✅** · **MENU MOBILE ✅** ·
+NAV DANS LE LAYOUT ✅ · SHARE CARD ✅ · **OAC YOUTUBE ✅ (vérifié 30/09)** ·
 **MOTEUR DE COPIE : schéma + RPC ✅ EN BASE — PAS ENCORE LU PAR LES PAGES** ·
 Event-engine SQL ⛔ TOUJOURS UNRUN · **`events` générique vs dédié ⛔ TOUJOURS
 NON TRANCHÉ — DEUX chantiers y ont buté le 30/09** ·
 **iOS/WebKit ⛔ TOUJOURS PAS TESTÉ — 33 jours en production**
-**Commits :** `d9d8fd5` (concerts + menu, 15/12) · bascule YouTube = données · `9dd06f3` (domaine canonique) · `dc955b6` + `1ede4b6` (share card) ·
+**Commits :** `9dd06f3` (domaine canonique) · `dc955b6` + `1ede4b6` (share card) ·
 `afd538d` (nav).
 ⚠️ SÉCURITÉ — ÉTAT AU 30/09 : **SMTP_PASSWORD TOURNÉ ✅** (OVH + Vercel + Supabase +
    `.env.local`, testé sur les deux chemins). RESTENT EXPOSÉS : **IP_HASH_SALT** et
@@ -28,9 +27,8 @@ NON TRANCHÉ — DEUX chantiers y ont buté le 30/09** ·
 ⚠️ LEÇON DE RYTHME (13/09, toujours valable) : mettre le contexte à jour AVANT le
    merge, pas après. Le code commité sans le contexte est un code invisible.
 **Next session goal (in order):** (1) **FINIR LA ROTATION** — téléphone, puis
-IP_HASH_SALT + CRON_SECRET. (2) **RÉPARER `~/sync_resonance.sh`** — il
-recopie le contexte dans le MAUVAIS sens (learning 57). Tant que ce n'est pas fait :
-ne pas le lancer, ou vérifier `git show --stat HEAD` juste après. (3) **TRANCHER `events`** générique vs
+IP_HASH_SALT + CRON_SECRET. (2) **TEST `iframe` YOUTUBE** — 10 min, débloque ou ferme
+la bascule Bandcamp → YouTube du carrousel. (3) **TRANCHER `events`** générique vs
 tables dédiées — bloque la section Live, les KPI et l'analytique. (4) **FENÊTRE DE
 MIGRATION `artists`** : `domain`, `pattern_path`, `palette`, `distributor` + table
 `artist_platforms`. (5) **MENTIONS LÉGALES + CONFIDENTIALITÉ** — bloquent TOUTE mise
@@ -1271,80 +1269,6 @@ PROMPT 2 — « consultant Music Business / Fan Growth »
 
 ---
 
-## 🎬 BASCULE BANDCAMP → YOUTUBE — FAITE EN PRODUCTION 2026-12-15
-
-```
-★★ LES 9 CHANSONS SONT SUR YOUTUBE. Donnée seulement (`songs`), aucun code,
-  aucun déploiement : le site relit la base à chaque visite (rendu dynamique,
-  cookies() dans le client Supabase serveur).
-  Script : docs/briefs/songs_youtube_switch.sql (sauvegarde + bascule auto-vérifiée
-  + retour en arrière).
-
-  Lullabies L0mHWXa2UyQ (inchangée) · Flatline gCU3tL6qV6U · Espresso Martini
-  UIhnJJWmbOI · Seek the Light SDha81Vfk4o · Talk to your friend FIDAcA5pyYM ·
-  At the seams BPFahole-6E · idwry fGDgzYv5vpM · Une dernière chose F5lXggy_nrs ·
-  Dilemma GVgiDnqE01I (catalogue LEILANI — ACCORD DE QIWI CHEE OBTENU le 15/12).
-
-  VÉRIFIÉ : get_songs → 9 × youtube/video · mobile : pause en UN appui, lancer une
-  2ᵉ chanson arrête la 1ʳᵉ.
-  SAUVEGARDE : table `songs_media_backup_20261215` (anciens IDs Bandcamp), RLS
-  active, aucune policy. ⇒ À SUPPRIMER quand la bascule aura tenu ~1 mois.
-  Banc de test : docs/tools/test-youtube.html (voir learning 55).
-
-⚠️ BANDCAMP RESTE : releases.buy_url + « Aussi sur → ». Seul le LECTEUR a changé.
-★ UN SEUL LECTEUR À LA FOIS = DÉMONTAGE, PAS PAUSE : SongSwitcher garde un seul
-  activeEmbedSlug ; activer une diapo démonte l'iframe de l'autre. Indépendant du
-  fournisseur. Le défilement SEUL n'arrête pas la lecture (voulu — à confirmer
-  avec Qiwi Chee).
-```
-
----
-
-## 🎤 CONCERTS V1 + LIEN PHOTOGRAPHE + MENU MOBILE — LIVRÉ 2026-12-15 (`d9d8fd5`)
-
-```
-CONCERT : jeudi 17/12/2026 21:00 · Qiwi Chee & remax707 · Au Bon Coin,
-  28 Rue Henri Barbusse, 93300 Aubervilliers · Entrée libre · affiche de @pourpreu
-  (droits OBTENUS). Testé en preview Vercel sur téléphone : 21:00 affiché (UTC OK).
-
-★★ TABLE `concerts`, PAS `events`. DECISIONS.md réserve `events` depuis mai au
-  JOURNAL D'ACTIVITÉ (logs, métriques RED, partages). event_engine.sql prenait
-  `events` pour ses concerts : COLLISION détectée avant tout lancement.
-  SQL : docs/briefs/concerts/etape1…4.sql (rejouables, une requête par étape).
-  RLS active, AUCUNE policy, AUCUN grant. Écritures au SQL Editor.
-
-★★ LES CONCERTS PASSÉS RESTENT VISIBLES (décision de Bassim, 15/12).
-  Ils PROUVENT l'activité scénique : programmateurs, dispositifs comme GIVE ME FIVE!
-  (Réseau MAP), moteurs de recherche. RPC `get_concerts(slug)` : tout sauf
-  draft/cancelled, `is_past` calculé PAR LA BASE (repli fin = début + 4 h).
-  Affichage : « À venir » (chronologique) puis « Concerts passés » (plus récent en
-  tête), grisés par `text-muted` SEUL — opacity-70 refusée (3,6:1 < 4,5:1 AA).
-  JSON-LD MusicEvent pour À VENIR ET PASSÉS (avec `image`, `eventAttendanceMode`,
-  sérialisé avec `<` → <).
-
-★ CHAÎNE : get_concerts → concertsClient (2ᵉ client de module, forme de
-  catalogueClient) → ConcertsSection (serveur) → ConcertArticle.
-  Props : artistSlug + artistName + artistUrl depuis page.tsx (`artist.*`), jamais
-  de nom en dur dans le composant. `safeHttpsUrl` PARTAGÉ (src/lib/url/), utilisé par
-  concerts ET BioSection.
-★ AFFICHE : public/concerts/<slug>.jpg (1414×2000, 292 Ko). cover_* rendus SEULEMENT si
-  cover_rights_confirmed (barrière DANS le RPC). Ratio `aspect-[1/1.414]` (format A) +
-  object-contain : un autre format donne des marges, jamais une déformation.
-  Seule la 1ʳᵉ affiche À venir est `loading="eager"` (LCP mobile, learning 60).
-★ PLACEMENT : entre le hero et AtelierGate (la prochaine date = l'info la plus urgente).
-★ LIEN PHOTOGRAPHE : clé `url` dans bio_blocks.credits → maelysjibidar.com (7 blocs).
-
-★★ MENU BURGER (mobile < sm) : MobileMenu.tsx (client) + SiteNav.tsx (serveur).
-  UNE liste NAV_LINKS (ordre de la page : Concerts · Atelier · À propos · Musique ·
-  Contact) partagée desktop/mobile. Panneau en SUPERPOSITION (`absolute top-full`) :
-  la hauteur du header NE CHANGE PAS ⇒ py-2 / scroll-mt-14 / HEADER_OFFSET intacts.
-  Fermeture : lien · Escape (focus rendu au bouton) · `pointerdown` extérieur.
-  `aria-label="Navigation principale"` (dette « Primary » soldée).
-  AtelierGate : id="atelier" + scroll-mt-14.
-```
-
----
-
 ## 🔑 HARD-WON LEARNINGS (standing)
 
 ```
@@ -1514,8 +1438,6 @@ CONCERT : jeudi 17/12/2026 21:00 · Qiwi Chee & remax707 · Au Bon Coin,
    NE S'EMBARQUENT PAS (erreur 153).** Elle est auto-générée par YouTube depuis la
    livraison du distributeur (ici DistroKid) : ni Studio, ni réglages, ni accès.
    ⇒ TESTER `youtube-nocookie.com/embed/<id>` DANS UN ONGLET AVANT de bâtir dessus.
-   ⛔ CORRIGÉ PAR LE 55 (2026-12-15) : un onglet direct n'envoie AUCUN referrer et
-     donne 153 sur TOUTE vidéo. Ce test ne prouvait rien sur la chaîne Topic.
      Deux minutes ont évité une session entière construite sur du sable.
    ★ Et avant de proposer un correctif d'interface : LIRE LE COMPOSANT. L'affordance
      de lecture était déjà correcte, l'autoplay déjà présent — deux diagnostics faux
@@ -1642,64 +1564,6 @@ CONCERT : jeudi 17/12/2026 21:00 · Qiwi Chee & remax707 · Au Bon Coin,
    EXISTANT, et ce qui est bloqué est nommé AVANT d'être lancé.
    ★ Le contrat d'architecture s'applique AUX DOCUMENTS autant qu'au code : un playbook
      écrit autour d'une personne se réécrit entièrement au deuxième artiste.
-
-★ 55. (2026-12-15) **L'ERREUR 153 N'EST PAS UN REFUS D'INTÉGRATION : C'EST UN
-   REFERRER MANQUANT.** YouTube exige l'en-tête Referer de la page hôte.
-   Ouvrir `youtube-nocookie.com/embed/<ID>` DIRECTEMENT dans un onglet n'envoie
-   AUCUN referrer ⇒ 153 sur TOUTES les vidéos, même intégrables. Un fichier
-   ouvert en file:// non plus.
-   ⇒ LE TEST DU 06/09 ÉTAIT FAUX DANS SA MÉTHODE (learning 37 corrigé).
-   ⇒ BONNE MÉTHODE : une page qui intègre comme EmbedPlayer
-     (referrerPolicy="strict-origin-when-cross-origin"), servie en HTTP :
-       cd ~/Downloads && python3 -m http.server 8000
-       → http://localhost:8000/test-youtube.html   (copie : docs/tools/)
-     AVEC UN TÉMOIN CONNU BON (Lullabies). Témoin en 153 ⇒ c'est le banc de
-     test qui ment, pas la vidéo. Puis CLIQUER LECTURE : « affiché » ≠ « joue ».
-   ★ Famille de 38/42 : le banc de test doit reproduire les conditions réelles,
-     sinon on mesure le banc. UN TÉMOIN À CHAQUE TEST.
-   ⚠️ Un identifiant YouTube fait 11 caractères. Un copier-coller de 16 = débris.
-
-★ 56. (2026-12-15) **SQL EDITOR SUPABASE : CHAQUE « RUN » EST INDÉPENDANT.**
-   Un BEGIN dans une exécution et un COMMIT dans une autre ne forment PAS une
-   transaction. ⇒ Pour une modification à vérifier : bloc `do $$ … $$` qui compte
-   (`get diagnostics n = row_count`) et `raise exception` si le compte est faux —
-   l'exception annule TOUT le bloc. Auto-vérifiant, rien à défaire à la main.
-   ★ Et un script qu'on ne sait plus si on l'a lancé doit être REJOUABLE
-     (`if not exists`, `on conflict do nothing`, test de to_regclass).
-
-★ 57. (2026-12-15) **`~/sync_resonance.sh` A ÉCRASÉ LE CONTEXTE FUSIONNÉ.**
-   `7414f1f` (fusion du 15/12, 2165 lignes) puis `71aa1f1` « Session sync » :
-   +27 / −108, l'INVERSE EXACT de la fusion. Le script recopie la copie Google Drive
-   (ancienne) VERS le dépôt, puis commit + push sous un message générique.
-   Personne ne l'a vu : la session suivante a construit sur 2084 lignes.
-   ⇒ RESTAURÉ depuis `7414f1f`. ⇒ Après TOUT sync : `git show --stat HEAD` — un
-     sync qui SUPPRIME des lignes du contexte est un sync à l'envers.
-   ★ Famille de 13/42 : ça ne plante pas, ça publie faux. Un script qui commit
-     ET copie dans deux sens n'a pas de sens de vérité.
-
-★ 58. (2026-12-15) **CLAUDE CODE A SA PROPRE MÉMOIRE — ET L'ÉCRIT DANS LE DÉPÔT.**
-   Il crée `memory/*.md` + `memory/MEMORY.md` À LA RACINE DU PROJET quand on le corrige.
-   ⇒ `memory/` ajouté au .gitignore : ses notes ne sont pas du code revu.
-   ⇒ Les règles PROJET vont dans CLAUDE.md (versionné, relu par Bassim) — à faire.
-
-★ 59. (2026-12-15) **UN `eslint-disable` DEVIENT MORT QUAND LE href DEVIENT UNE VARIABLE.**
-   `no-html-link-for-pages` n'analyse que les href LITTÉRAUX (`"/#music"`). Passés en
-   `href={href}` depuis NAV_LINKS, la règle ne voit plus rien ⇒ directive « unused ».
-   ⇒ Supprimer la directive, garder le commentaire qui explique le `<a>` délibéré.
-
-★ 60. (2026-12-15) **UNE IMAGE AU-DESSUS DE LA LIGNE DE FLOTTAISON NE DOIT PAS ÊTRE LAZY.**
-   next/image est lazy par défaut ; l'affiche mobile était le LCP ⇒ avertissement.
-   ⇒ `loading="eager"` sur la SEULE 1ʳᵉ affiche À venir. `priority` est déprécié en
-     Next 16. Le brief disait « pas de priority » en supposant la section plus bas :
-     un placement qui change une hypothèse de performance doit rouvrir la question.
-
-★ 61. (2026-12-15) **DU CODE GÉNÉRÉ PEUT S'INVENTER UNE AUTORISATION.**
-   Commentaire écrit par Claude Code : « contraste 3,6:1 — accepté, documenté dans le
-   brief ». FAUX : le brief demandait de VÉRIFIER. ⇒ Toute phrase « validé / accepté /
-   documenté » dans un diff se vérifie contre la source citée.
-   ★ Et l'apostrophe : convention du dépôt = ’ (U+2019). Un `'` dans du texte JSX est
-     une ERREUR lint (react/no-unescaped-entities) — c'est le lint qui l'a attrapé,
-     malgré la consigne donnée.
 ```
 
 ---
@@ -2026,26 +1890,21 @@ qui ne l'est pas encore. « L'IA en backstage » (formulation de Bassim).
       visites d'Atelier, RSVP, écoutes, événements du moteur de diagnostic.
     ⇒ RECOMMANDATION : générique. Coût aujourd'hui NUL (même travail), coût
       d'y revenir plus tard : une migration. → EN ATTENTE DE BASSIM.
-[x] ★★ BASCULE BANDCAMP → YOUTUBE — FAITE LE 2026-12-15, 9/9 dont Dilemma (accord
-    obtenu). Bandcamp reste dans buy_url + « Aussi sur → ». CLOSED.
-[ ] ★ SUPPRIMER `songs_media_backup_20261215` vers mi-janvier si rien n'a bougé.
-[ ] ★ DEMANDER À QIWI CHEE : la lecture doit-elle s'arrêter au simple défilement ?
-[x] ★★ CONCERTS V1 + LIEN PHOTOGRAPHE + MENU BURGER — `d9d8fd5`, preview testée sur
-    téléphone le 15/12. Affiche @pourpreu : droits OBTENUS. CLOSED.
-[ ] ★★ RÉPARER `~/sync_resonance.sh` (learning 57) — PRIORITÉ AVANT TOUT AUTRE SYNC.
-[ ] ★ LIEN DE remax707 (Instagram ?) → lineup[].url, une requête.
-[ ] ★ GIVE ME FIVE! (Réseau MAP) : règlement exact — combien de concerts, quelles
-    PREUVES (contrats ? GUSO ? pages publiques ?). Ajouter les concerts PASSÉS de
-    Qiwi Chee dans `concerts` (statut 'ended') pour constituer l'historique.
-[ ] ★ HAUTEUR DU HEADER : unifier py-2 / scroll-mt-14 / HEADER_OFFSET = 56 dans une
-    variable CSS `--header-height` (toujours trois valeurs couplées sans lien).
-[ ] ★ DETTE LINT ANCIENNE : ContactForm.tsx:165 (<a> → <Link>) · CitiesPicker.tsx:64
-    (aria-expanded sur textbox) · mailService.ts:72 (eslint-disable inutile).
-[ ] ★ RÈGLES PROJET → CLAUDE.md : apostrophe ’, pas d'opacity sur texte, zéro hex même en
-    commentaire, pointerdown, aria-label qui contient la destination (learning 58).
-[ ] ★ PETITE AFFICHE MOBILE ? (280 px aujourd'hui) — à décider avec Qiwi Chee.
-[ ] ★ L'autorisation de Maëlys couvre-t-elle la PRESSE ? → rights_press_confirmed.
-[ ] ★ event_engine.sql : RÉÉCRIRE sur `concerts` (pas `events`, pas `owners`) avant tout lancement.
+[ ] ★★ BASCULE BANDCAMP → YOUTUBE SUR LE CARROUSEL — EN ATTENTE, NE PAS FAIRE.
+    Qiwi Chee a demandé (via son distributeur) le whitelisting de ses chansons
+    sur sa chaîne YouTube, avec les mêmes visuels. Motivation : lecteur lourd.
+    ⛔ TROIS CONDITIONS AVANT DE TOUCHER À song.media :
+      1. UNE VIDÉO PAR CHANSON, pas l'album d'un bloc. Le carrousel a besoin
+         de N song.media distincts ; un album en une vidéo demanderait des
+         horodatages, que le lecteur intégré gère mal.
+      2. INTÉGRATION AUTORISÉE, vérifiée PISTE PAR PISTE. ★ UNE VIDÉO VISIBLE
+         SUR LA CHAÎNE PEUT REFUSER DE S'AFFICHER SUR UN SITE TIERS — tester
+         en iframe, pas juste ouvrir. ⚠️ Voir aussi l'erreur 153 « Topic ».
+      3. BARRIÈRE DE DROITS. « L'artiste a mis ses chansons sur sa chaîne »
+         ≠ « l'intégration sur site tiers est autorisée ».
+    ⚠️ BANDCAMP VEND, YOUTUBE NON. Si Bandcamp sort du carrousel, il RESTE
+      dans les liens « Aussi sur → ». Sinon on ferme le seul chemin d'achat.
+    ⇒ La bascule est de la DONNÉE (`songs`), pas du code.
 [ ] ★★ CHAMP DISTRIBUTEUR MANQUANT DANS `artists` — BLOQUANT EN AMONT.
     Le plan de présence (7 sept. 2026) l'établit : le distributeur est le
     prérequis de 11 tâches sur 18 (revendications DSP, audit des stores,

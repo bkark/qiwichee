@@ -61,7 +61,7 @@ Bassim's chat assistant reads this folder instead of copy-pasted terminal output
   ```
   npm run build
   npm run lint
-  grep -rnE '#[0-9a-fA-F]{3,6}' src/   # zero hits in .ts/.tsx = OK; hits in globals.css are expected
+  grep -rnE '#[0-9a-fA-F]{3,6}' src/   # hits allowed ONLY inside :root in globals.css (token definitions) — anywhere else = violation
   git status --short
   ```
   Save the full diff next to it:
@@ -73,3 +73,9 @@ Bassim's chat assistant reads this folder instead of copy-pasted terminal output
   (no content of .env*, no keys, no passwords).
 - The journal is a report, not a source of truth: the code is. Don't write
   "verified" for something you didn't actually run.
+
+## Git — what words mean
+- "push" = `git push` of the CURRENT feature branch only.
+- NEVER checkout main, merge into main, or push main unless Bassim writes
+  explicitly "merge into main". Merging = production deploy.
+- Before any merge: the brief's "contexte à reporter" section must be done.

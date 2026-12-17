@@ -1,29 +1,30 @@
 'use client'
 
 import { useRef } from 'react'
-import { fillTemplate } from './deepLink'
 import type {
   ShareButtonVariant,
-  ShareLabels,
   ShareStatus,
-  ShareableSong,
+  ShareTarget,
+  ShareUiLabels,
 } from './types'
 
 export interface ShareButtonProps {
-  song: ShareableSong
-  labels: ShareLabels
-  /** Statut du hook, transmis uniquement si CETTE chanson est concernée. */
+  target: ShareTarget
+  /** aria-label déjà rempli par l'appelant (gabarit résolu côté appelant). */
+  ariaLabel: string
+  labels: ShareUiLabels
+  /** Statut du hook, transmis uniquement si CETTE target est concernée. */
   status: ShareStatus
   /**
    * 'icon' dans les diapos : AUCUN texte visible, le carrousel reste visuel.
    * Le mot « Partager » vit dans l'aria-label, lu par les lecteurs d'écran.
    */
   variant?: ShareButtonVariant
-  onShare: (song: ShareableSong, scope: Element | null) => void
-  onPrepare: (song: ShareableSong, scope: Element | null) => void
+  onShare: (target: ShareTarget, scope: Element | null) => void
+  onPrepare: (target: ShareTarget, scope: Element | null) => void
 }
 
-function visibleLabel(status: ShareStatus, labels: ShareLabels): string {
+function visibleLabel(status: ShareStatus, labels: ShareUiLabels): string {
   switch (status) {
     case 'pending':
       return labels.pending
@@ -37,31 +38,30 @@ function visibleLabel(status: ShareStatus, labels: ShareLabels): string {
 }
 
 export default function ShareButton(props: ShareButtonProps) {
-  const { song, labels, status, variant = 'icon', onShare, onPrepare } = props
+  const { target, ariaLabel, labels, status, variant = 'icon', onShare, onPrepare } = props
   const ref = useRef<HTMLButtonElement>(null)
 
   const busy = status === 'pending'
-  const label = fillTemplate(labels.actionAriaTemplate, { title: song.title })
 
   // La diapo porte data-release le jour de la palette par release ;
   // en attendant, closest() renvoie null et le thème tombe sur :root.
-  const scope = () => ref.current?.closest('[data-release]') ?? ref.current
+  const scope = () => ref.current?.closest('[data-release], [data-share-scope]') ?? ref.current
 
   // Le pointerdown précède le click : la génération démarre avant même que
   // le doigt se lève. C'est ce qui sauve le geste sur Safari iOS.
-  const warm = () => onPrepare(song, scope())
+  const warm = () => onPrepare(target, scope())
 
   return (
     <button
       ref={ref}
       type="button"
       disabled={busy}
-      title={label}
-      aria-label={label}
+      title={ariaLabel}
+      aria-label={ariaLabel}
       onFocus={warm}
       onPointerEnter={warm}
       onPointerDown={warm}
-      onClick={() => onShare(song, scope())}
+      onClick={() => onShare(target, scope())}
       className={[
         'inline-flex min-h-11 min-w-11 items-center justify-center gap-2',
         'rounded-full text-muted transition-colors',

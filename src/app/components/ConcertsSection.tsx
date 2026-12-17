@@ -2,40 +2,21 @@ import { Fragment } from 'react'
 import Image from 'next/image'
 import { getConcerts } from '@/lib/modules/concerts/client'
 import type { Concert, ConcertPlace } from '@/lib/modules/concerts/types'
+import type { ShareIdentity, ShareDeepLinkConfig } from '@/lib/modules/share/types'
+import { concertAnchorId, formatConcertDate, formatAddress } from '@/lib/modules/concerts/format'
+import type { ShareableConcert } from '@/lib/modules/share/kinds/concert'
+import { PLATFORM_WORDMARK } from '@/lib/modules/share/platform'
 import ExternalLink from './ExternalLink'
+import ConcertShareButton from './ConcertShareButton'
 
 interface ConcertsSectionProps {
   artistSlug: string
   artistName: string
   artistUrl: string
+  shareDomain: string
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function formatDate(isoString: string, timezone: string, showTime: boolean): string {
-  const options: Intl.DateTimeFormatOptions = {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    // ★ OBLIGATOIRE : Vercel tourne en UTC → sans timezone explicite,
-    //   21:00 Europe/Paris deviendrait 20:00 en hiver.
-    timeZone: timezone,
-  }
-  if (showTime) {
-    options.hour = '2-digit'
-    options.minute = '2-digit'
-  }
-  return new Intl.DateTimeFormat('fr-FR', options).format(new Date(isoString))
-}
-
-function formatAddress(place: ConcertPlace): string {
-  const parts: string[] = []
-  if (place.streetAddress) parts.push(place.streetAddress)
-  const cityLine = [place.postalCode, place.city].filter(Boolean).join(' ')
-  if (cityLine) parts.push(cityLine)
-  return parts.join(', ')
-}
 
 function mapsUrl(place: ConcertPlace): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatAddress(place))}`
@@ -86,23 +67,47 @@ function buildMusicEventSchema(
   return schema
 }
 
+// ⚠️ SEUL POINT DE COUPLAGE entre concerts/types.ts et share/kinds/concert.ts.
+// Retourne null si : concert passé, non-physique, ou sans lieu.
+function toShareableConcert(concert: Concert): ShareableConcert | null {
+  if (concert.isPast || concert.type !== 'physical' || !concert.place) return null
+  return {
+    slug: concert.slug,
+    anchorId: concertAnchorId(concert.slug),
+    title: concert.title,
+    dateLabel: formatConcertDate(concert.startsAt, concert.timezone, true),
+    venueLabel: [concert.place.venueName, concert.place.city].join(', '),
+    lineupNames: concert.lineup.map((e) => e.name),
+    posterUrl: concert.cover?.src ?? null,
+  }
+}
+
 // ── Composant article ─────────────────────────────────────────────────────────
 
 function ConcertArticle({
   concert,
   isPast,
   eagerLoad = false,
+  shareableConcert,
+  shareIdentity,
+  shareDeepLink,
 }: {
   concert: Concert
   isPast: boolean
   eagerLoad?: boolean
+  shareableConcert: ShareableConcert | null
+  shareIdentity: ShareIdentity
+  shareDeepLink: ShareDeepLinkConfig
 }) {
   const address = concert.place ? formatAddress(concert.place) : null
 
   return (
     <article
+      id={concertAnchorId(concert.slug)}
+      data-share-scope
       className={[
-        'py-4 border-b border-border last:border-b-0',
+        'scroll-mt-14 rounded-md py-4 border-b border-border last:border-b-0',
+        'target:ring-2 target:ring-accent target:ring-offset-4 target:ring-offset-bg',
         isPast ? 'text-muted' : '',
       ]
         .join(' ')
@@ -125,7 +130,7 @@ function ConcertArticle({
               <Image
                 fill
                 src={concert.cover.src}
-                alt={`Affiche du concert ${concert.title}, ${formatDate(concert.startsAt, concert.timezone, false)}`}
+                alt={`Affiche du concert ${concert.title}, ${formatConcertDate(concert.startsAt, concert.timezone, false)}`}
                 className="object-contain"
                 sizes="(min-width: 640px) 160px, 280px"
                 loading={eagerLoad ? 'eager' : undefined}
@@ -168,7 +173,7 @@ function ConcertArticle({
         {/* Texte */}
         <div className="flex-1 min-w-0">
           <time dateTime={concert.startsAt} className="text-sm text-muted">
-            {formatDate(concert.startsAt, concert.timezone, !isPast)}
+            {formatConcertDate(concert.startsAt, concert.timezone, !isPast)}
           </time>
 
           <p className="mt-1 font-medium">{concert.title}</p>
@@ -222,15 +227,24 @@ function ConcertArticle({
             <p className="mt-2 text-sm text-muted">{concert.priceLabel}</p>
           )}
 
-          {!isPast && concert.ticketUrl && (
-            <div className="mt-3">
-              <ExternalLink
-                href={concert.ticketUrl}
-                showArrow={false}
-                className="inline-flex min-h-[44px] items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-contrast transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-              >
-                Billetterie
-              </ExternalLink>
+          {!isPast && (concert.ticketUrl || shareableConcert) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {concert.ticketUrl && (
+                <ExternalLink
+                  href={concert.ticketUrl}
+                  showArrow={false}
+                  className="inline-flex min-h-[44px] items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-contrast transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                >
+                  Billetterie
+                </ExternalLink>
+              )}
+              {shareableConcert && (
+                <ConcertShareButton
+                  concert={shareableConcert}
+                  identity={shareIdentity}
+                  deepLink={shareDeepLink}
+                />
+              )}
             </div>
           )}
         </div>
@@ -245,6 +259,7 @@ export default async function ConcertsSection({
   artistSlug,
   artistName,
   artistUrl,
+  shareDomain,
 }: ConcertsSectionProps) {
   let concertList
   try {
@@ -260,6 +275,18 @@ export default async function ConcertsSection({
   const schemas = [...upcoming, ...past]
     .map((c) => buildMusicEventSchema(c, artistName, artistUrl))
     .filter(Boolean)
+
+  const shareIdentity: ShareIdentity = {
+    name: artistName,
+    domain: shareDomain,
+    platformWordmark: PLATFORM_WORDMARK,
+  }
+
+  // ⚠️ NEXT_PUBLIC_SITE_ORIGIN doit être défini sur Vercel (type Config, toutes branches).
+  const shareDeepLink: ShareDeepLinkConfig = {
+    origin: process.env.NEXT_PUBLIC_SITE_ORIGIN!,
+    path: '/',
+  }
 
   return (
     <section
@@ -291,7 +318,15 @@ export default async function ConcertsSection({
           </h3>
           <div>
             {upcoming.map((concert, i) => (
-              <ConcertArticle key={concert.slug} concert={concert} isPast={false} eagerLoad={i === 0} />
+              <ConcertArticle
+                key={concert.slug}
+                concert={concert}
+                isPast={false}
+                eagerLoad={i === 0}
+                shareableConcert={toShareableConcert(concert)}
+                shareIdentity={shareIdentity}
+                shareDeepLink={shareDeepLink}
+              />
             ))}
           </div>
         </div>
@@ -304,7 +339,14 @@ export default async function ConcertsSection({
           </h3>
           <div>
             {past.map((concert) => (
-              <ConcertArticle key={concert.slug} concert={concert} isPast={true} />
+              <ConcertArticle
+                key={concert.slug}
+                concert={concert}
+                isPast={true}
+                shareableConcert={toShareableConcert(concert)}
+                shareIdentity={shareIdentity}
+                shareDeepLink={shareDeepLink}
+              />
             ))}
           </div>
         </div>

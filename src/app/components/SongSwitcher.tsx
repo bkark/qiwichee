@@ -41,14 +41,12 @@ import EmbedPlayer from './EmbedPlayer'
 import ShareButton from '@/lib/modules/share/ShareButton'
 import CarouselLayout, { type CarouselHandle, type CarouselItem } from './CarouselLayout'
 import type { Song } from '@/lib/modules/catalogue/types'
-import type {
-  ShareableSong,
-  ShareIdentity,
-  ShareLabels,
-  ShareDeepLinkConfig,
-} from '@/lib/modules/share/types'
-import { useShareSong } from '@/lib/modules/share/useShareSong'
-import { readSongDeepLink } from '@/lib/modules/share/deepLink'
+import type { ShareIdentity, ShareTarget, ShareUiLabels } from '@/lib/modules/share/types'
+import type { ShareableSong, SongShareLabels } from '@/lib/modules/share/kinds/song'
+import type { ShareDeepLinkConfig } from '@/lib/modules/share/types'
+import { useShare } from '@/lib/modules/share/useShare'
+import { readSongDeepLink, songShareTarget } from '@/lib/modules/share/kinds/song'
+import { fillTemplate } from '@/lib/modules/share/deepLink'
 
 // ── Mapping catalogue → share ─────────────────────────────────────────────────
 // ⚠️ SEUL POINT DE COUPLAGE entre catalogue/types.ts et share/types.ts.
@@ -90,7 +88,8 @@ interface SongSwitcherProps {
   /** Slug de la chanson mise en avant. Null = pas de choix éditorial. */
   featuredSlug: string | null
   shareIdentity: ShareIdentity
-  shareLabels: ShareLabels
+  shareUiLabels: ShareUiLabels
+  songShareLabels: SongShareLabels
   shareDeepLink: ShareDeepLinkConfig
 }
 
@@ -98,7 +97,8 @@ export default function SongSwitcher({
   songs,
   featuredSlug,
   shareIdentity,
-  shareLabels,
+  shareUiLabels,
+  songShareLabels,
   shareDeepLink,
 }: SongSwitcherProps) {
   const carouselRef = useRef<CarouselHandle>(null)
@@ -122,19 +122,24 @@ export default function SongSwitcher({
     return map
   }, [songs])
 
-  const { activeSlug, status, prepare, share } = useShareSong({
-    identity: shareIdentity,
-    labels: shareLabels,
-    deepLink: shareDeepLink,
-  })
+  // Map slug → ShareTarget, construite à côté de shareableMap.
+  const targetMap = useMemo<Map<string, ShareTarget>>(() => {
+    const map = new Map<string, ShareTarget>()
+    for (const [slug, s] of shareableMap) {
+      map.set(slug, songShareTarget(s, shareIdentity, songShareLabels, shareDeepLink))
+    }
+    return map
+  }, [shareableMap, shareIdentity, songShareLabels, shareDeepLink])
+
+  const { activeKey, status, prepare, share } = useShare()
 
   // Pré-chauffage de la SEULE diapo centrée. Le cache borné fait le reste.
   useEffect(() => {
     const song = songs[activeIndex]
     if (!song) return
-    const s = shareableMap.get(song.slug)
-    if (s) prepare(s)
-  }, [activeIndex, prepare, shareableMap, songs])
+    const target = targetMap.get(song.slug)
+    if (target) prepare(target)
+  }, [activeIndex, prepare, targetMap, songs])
 
   // Navigation par deep link (?song=<slug>). Le #music amène la section ;
   // ce useEffect centre la bonne diapo à l'intérieur. Deux mécanismes distincts.
@@ -204,6 +209,7 @@ export default function SongSwitcher({
   // technologies d'assistance, qui n'ont pas le bloc épinglé sous les yeux.
   const items: CarouselItem[] = songs.map((song, idx) => {
     const shareableSong = song.media ? shareableMap.get(song.slug) : undefined
+    const shareTarget = shareableSong ? targetMap.get(song.slug) : undefined
     return {
       key: song.slug,
       // ★ data-release = slug de la SORTIE. Les règles de recoloration sont
@@ -221,12 +227,13 @@ export default function SongSwitcher({
             onActivate={() => setActiveEmbedSlug(song.slug)}
             onDeactivate={handleDeactivate}
           />
-          {shareableSong && (
+          {shareTarget && (
             <div className="absolute bottom-3 left-3 z-10 rounded-full bg-bg/80 shadow-sm">
               <ShareButton
-                song={shareableSong}
-                labels={shareLabels}
-                status={activeSlug === song.slug ? status : 'idle'}
+                target={shareTarget}
+                ariaLabel={fillTemplate(songShareLabels.actionAriaTemplate, { title: song.title })}
+                labels={shareUiLabels}
+                status={activeKey === shareTarget.key ? status : 'idle'}
                 variant="icon"
                 onShare={share}
                 onPrepare={prepare}

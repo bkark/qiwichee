@@ -136,6 +136,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           artistSlug="qiwichee"
           artistName={artist.name}
           artistUrl={artist.url}
+          shareDomain="qiwichee.com"
         />
 
         <AtelierGate initialError={error} />

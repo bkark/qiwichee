@@ -1,29 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { renderShareCard } from './ShareCard'
-import { buildSongDeepLink, fillTemplate } from './deepLink'
-import type {
-  ShareDeepLinkConfig,
-  ShareIdentity,
-  ShareLabels,
-  ShareStatus,
-  ShareableSong,
-} from './types'
+import type { ShareStatus, ShareTarget } from './types'
 
-export interface UseShareSongOptions {
-  identity: ShareIdentity
-  labels: ShareLabels
-  deepLink: ShareDeepLinkConfig
-}
-
-export interface UseShareSongResult {
-  /** Slug de la chanson en cours de partage, ou null. */
-  activeSlug: string | null
+export interface UseShareResult {
+  /** Clé de la target en cours de partage, ou null. */
+  activeKey: string | null
   status: ShareStatus
   /** Pré-génère hors du chemin critique du clic. Idempotent. */
-  prepare: (song: ShareableSong, scope?: Element | null) => void
-  share: (song: ShareableSong, scope?: Element | null) => Promise<void>
+  prepare: (target: ShareTarget, scope?: Element | null) => void
+  share: (target: ShareTarget, scope?: Element | null) => Promise<void>
 }
 
 const STATUS_RESET_MS = 2400
@@ -44,11 +30,9 @@ function canShareFiles(files: File[]): boolean {
   }
 }
 
-export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
-  const { identity, labels, deepLink } = options
-
+export function useShare(): UseShareResult {
   const [status, setStatus] = useState<ShareStatus>('idle')
-  const [activeSlug, setActiveSlug] = useState<string | null>(null)
+  const [activeKey, setActiveKey] = useState<string | null>(null)
 
   const cache = useRef(new Map<string, Promise<Blob>>())
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -69,32 +53,27 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
     timer.current = setTimeout(() => {
       if (!alive.current) return
       setStatus('idle')
-      setActiveSlug(null)
+      setActiveKey(null)
     }, STATUS_RESET_MS)
   }, [])
 
   const blobFor = useCallback(
-    (song: ShareableSong, scope?: Element | null): Promise<Blob> => {
-      const hit = cache.current.get(song.slug)
+    (target: ShareTarget, scope?: Element | null): Promise<Blob> => {
+      const hit = cache.current.get(target.key)
       if (hit) {
         // Remise en tête : Map conserve l'ordre d'insertion.
-        cache.current.delete(song.slug)
-        cache.current.set(song.slug, hit)
+        cache.current.delete(target.key)
+        cache.current.set(target.key, hit)
         return hit
       }
 
-      const pending = renderShareCard({
-        song,
-        identity,
-        labels,
-        themeScope: scope,
-      }).catch((error: unknown) => {
+      const pending = target.render(scope ?? null).catch((error: unknown) => {
         // Un échec ne reste pas en cache : le prochain clic réessaie.
-        cache.current.delete(song.slug)
+        cache.current.delete(target.key)
         throw error
       })
 
-      cache.current.set(song.slug, pending)
+      cache.current.set(target.key, pending)
       while (cache.current.size > CACHE_LIMIT) {
         const oldest = cache.current.keys().next().value
         if (oldest === undefined) break
@@ -102,15 +81,15 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
       }
       return pending
     },
-    [identity, labels],
+    [],
   )
 
-  const prepare = useCallback<UseShareSongResult['prepare']>(
-    (song, scope) => {
+  const prepare = useCallback<UseShareResult['prepare']>(
+    (target, scope) => {
       if (typeof window === 'undefined') return
-      if (cache.current.has(song.slug)) return
+      if (cache.current.has(target.key)) return
       const run = () => {
-        void blobFor(song, scope).catch(() => {
+        void blobFor(target, scope).catch(() => {
           /* silencieux : la pré-génération n'a pas le droit d'alerter */
         })
       }
@@ -123,20 +102,15 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
     [blobFor],
   )
 
-  const share = useCallback<UseShareSongResult['share']>(
-    async (song, scope) => {
-      const url = buildSongDeepLink(song, deepLink)
-      const values = { title: song.title, name: identity.name }
-      const title = fillTemplate(labels.shareTitleTemplate, values)
-      const text = fillTemplate(labels.shareTextTemplate, values)
-
-      setActiveSlug(song.slug)
+  const share = useCallback<UseShareResult['share']>(
+    async (target, scope) => {
+      setActiveKey(target.key)
       setStatus('pending')
 
       let file: File | null = null
       try {
-        const blob = await blobFor(song, scope)
-        file = new File([blob], `${song.slug}.png`, { type: 'image/png' })
+        const blob = await blobFor(target, scope)
+        file = new File([blob], `${target.fileName}.png`, { type: 'image/png' })
       } catch {
         file = null // On partagera le lien seul plutôt que rien.
       }
@@ -144,13 +118,13 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
       // 1. Partage natif AVEC image.
       if (file && canShareFiles([file])) {
         try {
-          await navigator.share({ files: [file], title, text, url })
+          await navigator.share({ files: [file], title: target.shareTitle, text: target.shareText, url: target.url })
           flash('shared')
           return
         } catch (error) {
           if ((error as Error)?.name === 'AbortError') {
             setStatus('idle')
-            setActiveSlug(null)
+            setActiveKey(null)
             return
           }
           // NotAllowedError = geste expiré pendant la génération. On descend.
@@ -160,13 +134,13 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
       // 2. Partage natif SANS image (desktop Chrome, Android partiel).
       if (typeof navigator !== 'undefined' && navigator.share) {
         try {
-          await navigator.share({ title, text, url })
+          await navigator.share({ title: target.shareTitle, text: target.shareText, url: target.url })
           flash('shared')
           return
         } catch (error) {
           if ((error as Error)?.name === 'AbortError') {
             setStatus('idle')
-            setActiveSlug(null)
+            setActiveKey(null)
             return
           }
         }
@@ -174,7 +148,7 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
 
       // 3. Repli : lien au presse-papier, image téléchargée si elle existe.
       try {
-        await navigator.clipboard.writeText(url)
+        await navigator.clipboard.writeText(target.url)
         if (file) {
           const href = URL.createObjectURL(file)
           const a = document.createElement('a')
@@ -188,8 +162,8 @@ export function useShareSong(options: UseShareSongOptions): UseShareSongResult {
         flash('failed')
       }
     },
-    [blobFor, deepLink, flash, identity.name, labels],
+    [blobFor, flash],
   )
 
-  return { activeSlug, status, prepare, share }
+  return { activeKey, status, prepare, share }
 }

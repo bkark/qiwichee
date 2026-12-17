@@ -20,7 +20,9 @@
 // =============================================================================
 
 import { getSongs } from '@/lib/modules/catalogue/client'
-import type { ShareDeepLinkConfig, ShareIdentity, ShareLabels } from '@/lib/modules/share/types'
+import type { ShareDeepLinkConfig, ShareIdentity } from '@/lib/modules/share/types'
+import { shareUiLabels, songShareLabels } from '@/lib/modules/share/labels'
+import { PLATFORM_WORDMARK } from '@/lib/modules/share/platform'
 import SongSwitcher from './SongSwitcher'
 import ExternalLink from './ExternalLink'
 import BrandIcon, { type BrandName } from './BrandIcon'
@@ -43,22 +45,6 @@ const copy = {
     // TODO — colonne artists.domain, fenêtre de migration des colonnes d'artiste
   // (avec pattern_path / palette). PAS 3b : un domaine ne se traduit pas.
   shareDomain: 'qiwichee.com',
-}
-
-// Constante de PLATEFORME — pas une chaîne d'artiste, pas un TODO 3b.
-// Chaque carte partagée par n'importe quel artiste Résonance porte ce nom.
-const PLATFORM_WORDMARK = 'Résonance'
-
-// TODO 3b — déplacer dans messages/fr.json quand next-intl sera câblé
-const shareLabels: ShareLabels = {
-  action: 'Partager',
-  actionAriaTemplate: 'Partager « {title} »',
-  pending: 'Préparation…',
-  copied: 'Lien copié',
-  failed: 'Partage impossible',
-  shareTitleTemplate: '{title} — {name}',
-  shareTextTemplate: "J'écoute « {title} » de {name}.",
-  cardReleaseKicker: 'Extrait de',
 }
 
 interface MusicSectionProps {
@@ -96,10 +82,11 @@ export default async function MusicSection({
 
   // ⚠️ NEXT_PUBLIC_SITE_ORIGIN doit être défini sur Vercel (type Config,
   //    toutes branches). Sans elle, buildSongDeepLink lèvera à l'exécution.
+  // Le fragment « #music » appartient au kind : il est ajouté par
+  // buildSongDeepLink dans share/kinds/song.ts.
   const shareDeepLink: ShareDeepLinkConfig = {
     origin: process.env.NEXT_PUBLIC_SITE_ORIGIN!,
     path: '/',
-    hash: 'music',
   }
 
   return (
@@ -108,7 +95,8 @@ export default async function MusicSection({
         songs={catalogue.songs}
         featuredSlug={featuredSlug}
         shareIdentity={shareIdentity}
-        shareLabels={shareLabels}
+        shareUiLabels={shareUiLabels}
+        songShareLabels={songShareLabels}
         shareDeepLink={shareDeepLink}
       />
 

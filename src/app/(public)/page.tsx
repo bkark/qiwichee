@@ -139,7 +139,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           shareDomain="qiwichee.com"
         />
 
-        <AtelierGate initialError={error} />
+        <AtelierGate artistName={artist.name} initialError={error} />
 
         <section
           id="about"

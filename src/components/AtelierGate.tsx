@@ -2,6 +2,11 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import {
+  NEWS_OPT_IN_COOKIE,
+  NEWS_OPT_IN_KEY,
+  NEWS_OPT_IN_MAX_AGE_S,
+} from '@/lib/modules/atelier/newsOptIn'
 
 interface AtelierGateProps {
   artistName: string
@@ -12,6 +17,14 @@ interface AtelierGateProps {
 const newsCopy = {
   label: 'Oui, je veux recevoir par e-mail les dates de concert et les nouveautés de {artist}.',
   hint: 'Facultatif : tu entres dans l’Atelier même sans cocher. Lien de désinscription dans chaque e-mail.',
+}
+
+// Case décochée ⇒ on efface une demande précédente non aboutie. Ce n'est PAS un retrait
+// d'accord : un accord déjà enregistré se retire par le lien de désinscription.
+function rememberNewsOptIn(optIn: boolean) {
+  const secure = location.protocol === 'https:' ? '; Secure' : ''
+  const maxAge = optIn ? NEWS_OPT_IN_MAX_AGE_S : 0
+  document.cookie = `${NEWS_OPT_IN_COOKIE}=1; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -42,11 +55,13 @@ export default function AtelierGate({ artistName, initialError }: AtelierGatePro
         email: email.trim(),
         options: {
           emailRedirectTo: `${location.origin}/auth/callback`,
-          // Lu par onFanLogin à la première connexion (clé NEWS_OPT_IN_KEY).
-          data: { news_opt_in: newsOptIn },
+          // Nouveau compte : lu par onFanLogin. Compte existant : ignoré par Supabase,
+          // d'où le cookie posé juste après.
+          data: { [NEWS_OPT_IN_KEY]: newsOptIn },
         },
       })
       if (error) throw error
+      rememberNewsOptIn(newsOptIn)
       setStatus('sent')
     } catch {
       setErrorMsg('Une erreur est survenue. Réessaie dans un instant.')

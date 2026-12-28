@@ -4,7 +4,14 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 interface AtelierGateProps {
+  artistName: string
   initialError?: string
+}
+
+// TODO 3b — vers messages/fr.json, comme le reste du chrome. {artist} est un paramètre.
+const newsCopy = {
+  label: 'Oui, je veux recevoir par e-mail les dates de concert et les nouveautés de {artist}.',
+  hint: 'Facultatif : tu entres dans l’Atelier même sans cocher. Lien de désinscription dans chaque e-mail.',
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -12,8 +19,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing_code: 'Lien invalide — redemande-en un ci-dessous.',
 }
 
-export default function AtelierGate({ initialError }: AtelierGateProps) {
+export default function AtelierGate({ artistName, initialError }: AtelierGateProps) {
   const [email, setEmail] = useState('')
+  // Décochée par défaut : une case pré-cochée ne vaut pas consentement.
+  const [newsOptIn, setNewsOptIn] = useState(false)
   const [honeypot, setHoneypot] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState(
@@ -33,6 +42,8 @@ export default function AtelierGate({ initialError }: AtelierGateProps) {
         email: email.trim(),
         options: {
           emailRedirectTo: `${location.origin}/auth/callback`,
+          // Lu par onFanLogin à la première connexion (clé NEWS_OPT_IN_KEY).
+          data: { news_opt_in: newsOptIn },
         },
       })
       if (error) throw error
@@ -90,6 +101,27 @@ export default function AtelierGate({ initialError }: AtelierGateProps) {
               autoComplete="email"
               className="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
             />
+          </div>
+
+          <div className="flex items-start gap-3">
+            <input
+              id="gate-news"
+              name="news"
+              type="checkbox"
+              checked={newsOptIn}
+              onChange={(e) => setNewsOptIn(e.target.checked)}
+              disabled={busy}
+              aria-describedby="gate-news-hint"
+              className="mt-0.5 size-5 shrink-0 accent-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-bg disabled:opacity-50"
+            />
+            <div className="text-sm">
+              <label htmlFor="gate-news" className="text-text">
+                {newsCopy.label.replace('{artist}', artistName)}
+              </label>
+              <p id="gate-news-hint" className="mt-1 text-xs text-muted">
+                {newsCopy.hint}
+              </p>
+            </div>
           </div>
 
           <button

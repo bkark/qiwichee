@@ -166,6 +166,8 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 119 | `src/components/AtelierGate.tsx:20` | `Une erreur est survenue.` | Erreur par défaut (initialError inconnu) | A | `atelier.gate.error.generic` | — | non |
 | 120 | `src/components/AtelierGate.tsx:41` | `Une erreur est survenue. Réessaie dans un instant.` | Erreur catch (appel Supabase OTP échoué) | A | `atelier.gate.error.otp_failed` | — | non |
 | 121 | `src/components/AtelierGate.tsx:64` | `Website` | Label honeypot (dans `div.sr-only`) | A | `atelier.gate.honeypot.label` | [a11y] ⚠️ DETTE A11Y — English dans sr-only | non |
+| 121a | `src/components/AtelierGate.tsx` | `Oui, je veux recevoir par e-mail les dates de concert et les nouveautés de {artist}.` | Case de consentement e-mail (gate) | A | `atelier.gate.news.label` | [interp] | oui |
+| 121b | `src/components/AtelierGate.tsx` | `Facultatif : tu entres dans l’Atelier même sans cocher. Lien de désinscription dans chaque e-mail.` | Indice sous la case de consentement | A | `atelier.gate.news.hint` | — | oui |
 | 122 | `src/components/CitiesPicker.tsx:38-40` | `Villes` | Label de la section CitiesPicker | A | `cities.heading` | — | non |
 | 123 | `src/components/CitiesPicker.tsx:43` | `Villes sélectionnées` | `aria-label` de la liste des villes sélectionnées | A | `cities.selected.label` | [a11y] | non |
 | 124 | `src/components/CitiesPicker.tsx:51` | `Retirer {city}` | `aria-label` du bouton de suppression d'une ville | A | `cities.remove.label` | [a11y] [interp] | non |

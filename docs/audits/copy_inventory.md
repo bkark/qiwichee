@@ -47,18 +47,18 @@ Scopes principaux dérivés de la structure réelle du produit :
 |---|---|---|---|---|---|---|---|
 | 1 | `src/app/layout.tsx:21` | `%s \| Qiwi Chee` | Modèle de titre d'onglet (Next.js `title.template`) | B | `meta.title.template` | [seo] [interp] | non |
 | 2 | `src/app/layout.tsx:22` | `Qiwi Chee — Pop alternative` | Titre par défaut (page d'accueil, onglet + Google) | B | `meta.title.default` | [seo] [interp] | non |
-| 3 | `src/app/layout.tsx:24-25` | `Autrice-compositrice-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.` | Meta description (Google snippet, OG) — identique dans layout et contact/page.tsx | B | `meta.description` | [seo] [épicène] | non |
+| 3 | `src/app/layout.tsx:24-25` | `Auteure-compositeure-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.` | Meta description (Google snippet, OG) — identique dans layout et contact/page.tsx | B | `meta.description` | [seo] [épicène] | non |
 | 4 | `src/app/layout.tsx:33` | `Qiwi Chee — Pop alternative` | OpenGraph title (partage social) | B | `meta.og.title` | [seo] [interp] | non |
 | 5 | `src/app/page.tsx:120` | `Primary` | `aria-label` de la `<nav>` principale | A | `nav.primary.aria_label` | [a11y] ⚠️ DETTE A11Y — chaîne en anglais sur site français | non |
 | 6 | `src/app/page.tsx:123` | `Qiwi Chee` | Nom de l'artiste en marque dans la nav (logo textuel) | B | `artist.name` | — | non |
 | 7 | `src/app/page.tsx:127` | `Musique` | Lien nav vers la section #music | A | `nav.music` | — | non |
 | 8 | `src/app/page.tsx:131` | `À propos` | Lien nav vers la section #about | A | `nav.about` | — | non |
-| 9 | `src/app/page.tsx:148` | `Autrice-compositrice-interprète indépendante. Pop alternative, en français et en anglais.` | Accroche sous le h1 de la page d'accueil | B | `hero.tagline` | [épicène] | non |
+| 9 | `src/app/page.tsx:148` | `Auteure-compositeure-interprète indépendante. Pop alternative, en français et en anglais.` | Accroche sous le h1 de la page d'accueil | B | `hero.tagline` | [épicène] | non |
 | 10 | `src/app/page.tsx:159` | `À propos` | Titre h2 de la section biographie | A | `section.about.heading` | — | non |
 | 11 | `src/app/page.tsx:170` | `Musique` | Titre h2 de la section sorties | A | `section.music.heading` | — | non |
 | 12 | `src/app/page.tsx:52` | `Le clip officiel de Lullabies par Qiwi Chee.` | `description` du JSON-LD VideoObject (lu par crawlers/IA) | C | `release.lullabies.jsonld.description` | [seo] [interp] | non |
 | 13 | `src/app/contact/page.tsx:20` | `Contact` | Titre de la page /contact (devient « Contact \| Qiwi Chee » via template) | A | `contact.meta.title` | [seo] | non |
-| 14 | `src/app/contact/page.tsx:22-23` | `Contacter Qiwi Chee — booking, presse, collaborations. Autrice-compositrice-interprète indépendante basée à Paris.` | Meta description de /contact | B | `contact.meta.description` | [seo] [interp] [épicène] | non |
+| 14 | `src/app/contact/page.tsx:22-23` | `Contacter Qiwi Chee — booking, presse, collaborations. Auteure-compositeure-interprète indépendante basée à Paris.` | Meta description de /contact | B | `contact.meta.description` | [seo] [interp] [épicène] | non |
 | 15 | `src/app/contact/page.tsx:28` | `Contact — Qiwi Chee` | OpenGraph title de /contact | B | `contact.meta.og_title` | [seo] [interp] | non |
 | 16 | `src/app/contact/page.tsx:29` | `Booking, presse, collaborations.` | OpenGraph description de /contact | A | `contact.meta.og_description` | [seo] | non |
 | 17 | `src/app/contact/page.tsx:57` | `← Qiwi Chee` | Lien retour vers la page d'accueil depuis /contact | B | `contact.back` | [interp] | non |
@@ -168,6 +168,14 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 121 | `src/components/AtelierGate.tsx:64` | `Website` | Label honeypot (dans `div.sr-only`) | A | `atelier.gate.honeypot.label` | [a11y] ⚠️ DETTE A11Y — English dans sr-only | non |
 | 121a | `src/components/AtelierGate.tsx` | `Oui, je veux recevoir par e-mail les dates de concert et les nouveautés de {artist}.` | Case de consentement e-mail (gate) | A | `atelier.gate.news.label` | [interp] | oui |
 | 121b | `src/components/AtelierGate.tsx` | `Facultatif : tu entres dans l’Atelier même sans cocher. Lien de désinscription dans chaque e-mail.` | Indice sous la case de consentement | A | `atelier.gate.news.hint` | — | oui |
+| 121c | `src/app/atelier/NewsSettings.tsx` | `Concerts et nouveautés par e-mail` | Titre du réglage e-mail | A | `atelier.news.heading` | — | oui |
+| 121d | `src/app/atelier/NewsSettings.tsx` | `Activé ✓ Tu reçois les dates de concert et les nouveautés.` | État : abonné | A | `atelier.news.on` | — | oui |
+| 121e | `src/app/atelier/NewsSettings.tsx` | `Presque ! Ouvre l’e-mail de confirmation que tu viens de recevoir et valide.` | État : confirmation Mailchimp attendue | A | `atelier.news.pending` | — | oui |
+| 121f | `src/app/atelier/NewsSettings.tsx` | `Désactivé. Tu ne reçois pas les dates de concert ni les nouveautés.` | État : non abonné | A | `atelier.news.off` | — | oui |
+| 121g | `src/app/atelier/NewsSettings.tsx` | `Recevoir les e-mails` | Bouton | A | `atelier.news.turn_on` | — | oui |
+| 121h | `src/app/atelier/NewsSettings.tsx` | `Ne plus recevoir d’e-mails` | Bouton | A | `atelier.news.turn_off` | — | oui |
+| 121i | `src/app/atelier/NewsSettings.tsx` | `Un instant…` | Bouton pendant l’enregistrement | A | `atelier.news.saving` | — | oui |
+| 121j | `src/app/atelier/NewsSettings.tsx` | `Ton choix n’a pas pu être enregistré. Réessaie dans un instant.` | Erreur | A | `atelier.news.error` | — | oui |
 | 122 | `src/components/CitiesPicker.tsx:38-40` | `Villes` | Label de la section CitiesPicker | A | `cities.heading` | — | non |
 | 123 | `src/components/CitiesPicker.tsx:43` | `Villes sélectionnées` | `aria-label` de la liste des villes sélectionnées | A | `cities.selected.label` | [a11y] | non |
 | 124 | `src/components/CitiesPicker.tsx:51` | `Retirer {city}` | `aria-label` du bouton de suppression d'une ville | A | `cities.remove.label` | [a11y] [interp] | non |
@@ -202,7 +210,7 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 153 | `src/app/api/contact/route.ts:191` | `Email   : {email}` | Ligne email dans le corps du mail | A | `mail.contact.line.email` | [interp] [mail] | non |
 | 154 | `src/app/api/contact/route.ts:192` | `Tél.    : {phone\|—}` | Ligne téléphone dans le corps du mail | A | `mail.contact.line.phone` | [interp] [mail] | non |
 | 155 | `src/app/api/contact/route.ts:193` | `Langue  : {locale}` | Ligne langue dans le corps du mail | A | `mail.contact.line.locale` | [interp] [mail] | non |
-| 156 | `src/app/api/contact/route.ts:184` | `[qiwichee.com] {subject} — {name}` | Objet du mail de notification | A | `mail.contact.subject` | [interp] [mail] | non |
+| 156 | `src/app/api/contact/route.ts:184` | `[Formulaire de contact] {subject} — {name}` | Objet du mail de notification | A | `mail.contact.subject` | [interp] [mail] | non |
 | 157 | `src/app/api/contact/route.ts:199` | `Envoyé depuis le formulaire de qiwichee.com` | Pied de mail de notification | A | `mail.contact.footer` | [mail] | non |
 | 158 | `src/app/api/contact/route.ts:198` | `Référence : {id}` | Ligne de référence en bas du mail | A | `mail.contact.ref` | [interp] [mail] | non |
 | 159 | `src/lib/mailService.ts:155` | `Contact qiwichee.com` | Nom d'affichage dans le champ From du mail de notification | A | `mail.from.display_name` | [mail] | non |
@@ -380,7 +388,7 @@ Chaînes construites par concaténation ou template literal. **Ne se traduisent 
 | i12 | `src/app/components/ContactForm.tsx:57` | `` `Ton message dépasse ${MAX_MESSAGE} caractères.` `` | EN « Your message exceeds {n} characters. » |
 | i13 | `src/app/components/SiteFooter.tsx:30` | `© {year} Qiwi Chee. Tous droits réservés.` | `year` est une valeur numérique → locale à passer, pas une chaîne. |
 | i14 | `src/app/components/BioSwitcher.tsx:91-95` | `` `${role.charAt(0).toUpperCase() + role.slice(1)} : ${name}` `` | Capitalisation automatique du rôle — en FR convention « Photo : Nom », en EN « Photo: Name ». Le séparateur ` : ` (espace + deux-points + espace) est une convention typographique française à adapter. |
-| i15 | `src/app/api/contact/route.ts:184` | `` `[qiwichee.com] ${labels[subject] ?? subject} — ${name}` `` | Objet de mail — l'artiste peut vouloir le localiser. |
+| i15 | `src/app/api/contact/route.ts:184` | `` `[Formulaire de contact] ${labels[subject] ?? subject} — ${name}` `` | Objet de mail — l'artiste peut vouloir le localiser. |
 | i16 | `src/data/releases.ts:24` | `Qiwi Chee — Lullabies (clip officiel)` | Assemblé manuellement (pas un template) — à éclater en `{artist} — {title} ({descriptor})` pour la traduction. |
 | i17 | `src/data/releases.ts:20` | `Single — clip officiel` | Type énuméré + descripteur libre concaténés par ` — `. Voir §5 releases. |
 | i18 | `src/data/releases.ts:36` | `Album · 6 titres` | Type + compte : `· 6 titres` est [plural]. |

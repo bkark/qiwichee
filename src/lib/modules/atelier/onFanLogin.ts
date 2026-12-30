@@ -4,7 +4,7 @@ import { after } from 'next/server'
 import type { User } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
-import { subscribeFan } from '@/lib/emailService'
+import { optInFan, subscribeFan } from '@/lib/emailService'
 import { sendMail } from '@/lib/mailService'
 import { NEWS_OPT_IN_COOKIE, NEWS_OPT_IN_KEY } from './newsOptIn'
 
@@ -36,7 +36,9 @@ export async function onFanLogin(supabase: ServerClient, user: User): Promise<st
 
   const optInFromSignup = isNew && user.user_metadata?.[NEWS_OPT_IN_KEY] === true
 
-  if (optInFromSignup || optInFromCookie) {
+  const justOptedIn = optInFromSignup || optInFromCookie
+
+  if (justOptedIn) {
     const { error: optInError } = await supabase
       .from('fans')
       .update({ news_opt_in_at: new Date().toISOString() })
@@ -54,14 +56,29 @@ export async function onFanLogin(supabase: ServerClient, user: User): Promise<st
 
   const hasOptedIn = Boolean(fan?.news_opt_in_at)
 
+  // Attendu, lui : l'Atelier affiche le statut Mailchimp juste après la redirection.
+  if (justOptedIn && hasOptedIn) {
+    await optInFan(email).catch((err) => console.error('[onFanLogin] optInFan a échoué :', err))
+  }
+
   // ★ after() garde la fonction en vie après la redirection. Un appel lancé sans
   //   être attendu peut être coupé par Vercel avant d'atteindre Mailchimp.
   after(async () => {
     // Relancé à chaque connexion : un échec se rattrape à la visite suivante.
-    if (hasOptedIn) {
-      await subscribeFan(email).catch((err) =>
-        console.error('[onFanLogin] subscribeFan a échoué :', err),
-      )
+    if (hasOptedIn && !justOptedIn) {
+      try {
+        const status = await subscribeFan(email)
+        // Désinscrit par le lien d'un e-mail : la base suit.
+        if (status === 'unsubscribed') {
+          const { error: syncError } = await supabase
+            .from('fans')
+            .update({ news_opt_in_at: null })
+            .eq('id', user.id)
+          if (syncError) console.error('[onFanLogin] retrait non enregistré :', syncError)
+        }
+      } catch (err) {
+        console.error('[onFanLogin] subscribeFan a échoué :', err)
+      }
     }
 
     if (isNew) {
@@ -72,10 +89,13 @@ export async function onFanLogin(supabase: ServerClient, user: User): Promise<st
       }
       const res = await sendMail({
         to,
-        subject: 'Atelier — nouvelle inscription',
+        subject: '[Atelier] Nouvelle inscription',
         text: [
           `Email               : ${email}`,
           `E-mails d’annonce   : ${hasOptedIn ? 'oui' : 'non'}`,
+          '',
+          '---',
+          'Origine : inscription à l’Atelier de qiwichee.com, adresse confirmée.',
         ].join('\n'),
       })
       if (!res.ok) console.error('[onFanLogin] notification non envoyée :', res.error)

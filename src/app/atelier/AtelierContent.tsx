@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 import CitiesPicker from '@/components/CitiesPicker'
 import EmbedPlayer from '@/app/components/EmbedPlayer'
 import type { MediaAsset } from '@/lib/media/types'
+import type { NewsStatus } from '@/lib/modules/atelier/newsStatus'
+import NewsSettings from './NewsSettings'
 
 // UNLOCK: when the unlisted YouTube ID arrives → set assetId and remove `locked`
 const insiderClip: MediaAsset = {
@@ -19,9 +21,10 @@ interface AtelierContentProps {
   initialNickname: string
   initialCities: string[]
   status: string
+  newsStatus: NewsStatus
 }
 
-export default function AtelierContent({ initialNickname, initialCities, status }: AtelierContentProps) {
+export default function AtelierContent({ initialNickname, initialCities, status, newsStatus }: AtelierContentProps) {
   const [nickname, setNickname] = useState(initialNickname)
   const [cities, setCities] = useState<string[]>(initialCities)
   const [saving, setSaving] = useState(false)
@@ -149,6 +152,8 @@ export default function AtelierContent({ initialNickname, initialCities, status 
             </div>
           </div>
         </section>
+
+        <NewsSettings initialStatus={newsStatus} />
 
         {/* Sign out */}
         <div className="border-t border-border pt-8">

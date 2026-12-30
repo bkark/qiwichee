@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     default: "Qiwi Chee — Pop alternative",
   },
   description:
-    "Autrice-compositrice-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.",
+    "Auteure-compositeure-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.",
   alternates: {
     canonical: "https://qiwichee.com",
   },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "Qiwi Chee",
     title: "Qiwi Chee — Pop alternative",
     description:
-      "Autrice-compositrice-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.",
+      "Auteure-compositeure-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.",
     url: "https://qiwichee.com",
   },
 };

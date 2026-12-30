@@ -34,12 +34,16 @@ const artist = {
   ],
 };
 
-// schema.org MusicGroup — alternateName links the LEILANI back catalogue to this identity.
+// Ancien nom de scène. « LEILANI » reste : c'est l'orthographe affichée sur Bandcamp,
+// les moteurs de recherche doivent pouvoir relier les deux.
+const ALTERNATE_NAMES = ["Leï Lani", "LEILANI"]
+
+// schema.org MusicGroup — alternateName links the Leï Lani back catalogue to this identity.
 const musicGroupSchema = {
   "@context": "https://schema.org",
   "@type": "MusicGroup",
   name: artist.name,
-  alternateName: "LEILANI",
+  alternateName: ALTERNATE_NAMES,
   url: artist.url,
   genre: artist.genre,
   description: artist.description,
@@ -59,14 +63,16 @@ const videoObjectSchema = {
 };
 
 // MusicAlbum / MusicRecording per release — byArtist always the same MusicGroup.
-// Dilemma: byArtist carries alternateName so search/AI can merge LEILANI → Qiwi Chee.
-const byArtist = { "@type": "MusicGroup", name: artist.name, alternateName: "LEILANI", url: artist.url }
+// Dilemma: byArtist carries alternateName so search/AI can merge Leï Lani → Qiwi Chee.
+const byArtist = { "@type": "MusicGroup", name: artist.name, alternateName: ALTERNATE_NAMES, url: artist.url }
+const DILEMMA_URL = "https://leilanigroove.bandcamp.com/album/dilemma"
 const musicReleasesSchema = [
   {
     "@context": "https://schema.org",
     "@type": "MusicRecording",
     name: "Lullabies",
     byArtist,
+    inAlbum: { "@type": "MusicAlbum", name: "Dilemma", url: DILEMMA_URL },
     url: `https://youtu.be/${lullabiesEmbed.assetId}`,
   },
   {
@@ -90,8 +96,11 @@ const musicReleasesSchema = [
     "@context": "https://schema.org",
     "@type": "MusicAlbum",
     name: "Dilemma",
+    albumReleaseType: "https://schema.org/EPRelease",
+    numTracks: 5,
+    datePublished: "2019",
     byArtist,
-    url: "https://leilanigroove.bandcamp.com/album/dilemma",
+    url: DILEMMA_URL,
   },
 ]
 

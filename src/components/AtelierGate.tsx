@@ -20,7 +20,7 @@ const newsCopy = {
 }
 
 // Case décochée ⇒ on efface une demande précédente non aboutie. Ce n'est PAS un retrait
-// d'accord : un accord déjà enregistré se retire par le lien de désinscription.
+// d'accord : un accord déjà enregistré se retire dans l'Atelier ou par le lien de désinscription.
 function rememberNewsOptIn(optIn: boolean) {
   const secure = location.protocol === 'https:' ? '; Secure' : ''
   const maxAge = optIn ? NEWS_OPT_IN_MAX_AGE_S : 0

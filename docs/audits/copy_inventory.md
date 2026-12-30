@@ -168,6 +168,14 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 121 | `src/components/AtelierGate.tsx:64` | `Website` | Label honeypot (dans `div.sr-only`) | A | `atelier.gate.honeypot.label` | [a11y] ⚠️ DETTE A11Y — English dans sr-only | non |
 | 121a | `src/components/AtelierGate.tsx` | `Oui, je veux recevoir par e-mail les dates de concert et les nouveautés de {artist}.` | Case de consentement e-mail (gate) | A | `atelier.gate.news.label` | [interp] | oui |
 | 121b | `src/components/AtelierGate.tsx` | `Facultatif : tu entres dans l’Atelier même sans cocher. Lien de désinscription dans chaque e-mail.` | Indice sous la case de consentement | A | `atelier.gate.news.hint` | — | oui |
+| 121c | `src/app/atelier/NewsSettings.tsx` | `Concerts et nouveautés par e-mail` | Titre du réglage e-mail | A | `atelier.news.heading` | — | oui |
+| 121d | `src/app/atelier/NewsSettings.tsx` | `Activé ✓ Tu reçois les dates de concert et les nouveautés.` | État : abonné | A | `atelier.news.on` | — | oui |
+| 121e | `src/app/atelier/NewsSettings.tsx` | `Presque ! Ouvre l’e-mail de confirmation que tu viens de recevoir et valide.` | État : confirmation Mailchimp attendue | A | `atelier.news.pending` | — | oui |
+| 121f | `src/app/atelier/NewsSettings.tsx` | `Désactivé. Tu ne reçois pas les dates de concert ni les nouveautés.` | État : non abonné | A | `atelier.news.off` | — | oui |
+| 121g | `src/app/atelier/NewsSettings.tsx` | `Recevoir les e-mails` | Bouton | A | `atelier.news.turn_on` | — | oui |
+| 121h | `src/app/atelier/NewsSettings.tsx` | `Ne plus recevoir d’e-mails` | Bouton | A | `atelier.news.turn_off` | — | oui |
+| 121i | `src/app/atelier/NewsSettings.tsx` | `Un instant…` | Bouton pendant l’enregistrement | A | `atelier.news.saving` | — | oui |
+| 121j | `src/app/atelier/NewsSettings.tsx` | `Ton choix n’a pas pu être enregistré. Réessaie dans un instant.` | Erreur | A | `atelier.news.error` | — | oui |
 | 122 | `src/components/CitiesPicker.tsx:38-40` | `Villes` | Label de la section CitiesPicker | A | `cities.heading` | — | non |
 | 123 | `src/components/CitiesPicker.tsx:43` | `Villes sélectionnées` | `aria-label` de la liste des villes sélectionnées | A | `cities.selected.label` | [a11y] | non |
 | 124 | `src/components/CitiesPicker.tsx:51` | `Retirer {city}` | `aria-label` du bouton de suppression d'une ville | A | `cities.remove.label` | [a11y] [interp] | non |

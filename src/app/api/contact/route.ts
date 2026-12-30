@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { ARTIST_SLUG } from '@/lib/constants'
 import { sendMail } from '@/lib/mailService'
+import { containsLink } from '@/lib/modules/contact/containsLink'
 
 // ⚠️ nodejs OBLIGATOIRE : l'edge runtime n'a pas de socket TCP brute, donc pas
 //    de SMTP. Le mail échouerait sans message clair.
@@ -179,13 +180,18 @@ export async function POST(req: Request) {
       autre: 'Autre',
     }
 
+    const hasLink = containsLink(name, message)
+
     const res = await sendMail({
       to,
-      subject: `[qiwichee.com] ${labels[subject] ?? subject} — ${name}`,
+      subject: `[Formulaire de contact] ${hasLink ? '⚠️ contient un lien — ' : ''}${labels[subject] ?? subject} — ${name}`,
       // ★ replyTo = l'expéditeur réel : Qiwi Chee répond en un clic.
       //   Le From reste la boîte authentifiée (sinon SPF/DKIM cassent).
       replyTo: email,
       text: [
+        ...(hasLink
+          ? ['⚠️ Ce message contient un lien. Ne clique pas si tu ne connais pas l’expéditeur.', '']
+          : []),
         `Objet   : ${labels[subject] ?? subject}`,
         `Nom     : ${name}`,
         `Email   : ${email}`,
@@ -196,7 +202,7 @@ export async function POST(req: Request) {
         '',
         '---',
         `Référence : ${messageId}`,
-        'Envoyé depuis le formulaire de qiwichee.com',
+        'Origine : formulaire de contact de qiwichee.com. Ce n’est pas une inscription à l’Atelier.',
       ].join('\n'),
     })
 

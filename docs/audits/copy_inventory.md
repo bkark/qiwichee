@@ -210,7 +210,7 @@ Scopes principaux dérivés de la structure réelle du produit :
 | 153 | `src/app/api/contact/route.ts:191` | `Email   : {email}` | Ligne email dans le corps du mail | A | `mail.contact.line.email` | [interp] [mail] | non |
 | 154 | `src/app/api/contact/route.ts:192` | `Tél.    : {phone\|—}` | Ligne téléphone dans le corps du mail | A | `mail.contact.line.phone` | [interp] [mail] | non |
 | 155 | `src/app/api/contact/route.ts:193` | `Langue  : {locale}` | Ligne langue dans le corps du mail | A | `mail.contact.line.locale` | [interp] [mail] | non |
-| 156 | `src/app/api/contact/route.ts:184` | `[qiwichee.com] {subject} — {name}` | Objet du mail de notification | A | `mail.contact.subject` | [interp] [mail] | non |
+| 156 | `src/app/api/contact/route.ts:184` | `[Formulaire de contact] {subject} — {name}` | Objet du mail de notification | A | `mail.contact.subject` | [interp] [mail] | non |
 | 157 | `src/app/api/contact/route.ts:199` | `Envoyé depuis le formulaire de qiwichee.com` | Pied de mail de notification | A | `mail.contact.footer` | [mail] | non |
 | 158 | `src/app/api/contact/route.ts:198` | `Référence : {id}` | Ligne de référence en bas du mail | A | `mail.contact.ref` | [interp] [mail] | non |
 | 159 | `src/lib/mailService.ts:155` | `Contact qiwichee.com` | Nom d'affichage dans le champ From du mail de notification | A | `mail.from.display_name` | [mail] | non |
@@ -388,7 +388,7 @@ Chaînes construites par concaténation ou template literal. **Ne se traduisent 
 | i12 | `src/app/components/ContactForm.tsx:57` | `` `Ton message dépasse ${MAX_MESSAGE} caractères.` `` | EN « Your message exceeds {n} characters. » |
 | i13 | `src/app/components/SiteFooter.tsx:30` | `© {year} Qiwi Chee. Tous droits réservés.` | `year` est une valeur numérique → locale à passer, pas une chaîne. |
 | i14 | `src/app/components/BioSwitcher.tsx:91-95` | `` `${role.charAt(0).toUpperCase() + role.slice(1)} : ${name}` `` | Capitalisation automatique du rôle — en FR convention « Photo : Nom », en EN « Photo: Name ». Le séparateur ` : ` (espace + deux-points + espace) est une convention typographique française à adapter. |
-| i15 | `src/app/api/contact/route.ts:184` | `` `[qiwichee.com] ${labels[subject] ?? subject} — ${name}` `` | Objet de mail — l'artiste peut vouloir le localiser. |
+| i15 | `src/app/api/contact/route.ts:184` | `` `[Formulaire de contact] ${labels[subject] ?? subject} — ${name}` `` | Objet de mail — l'artiste peut vouloir le localiser. |
 | i16 | `src/data/releases.ts:24` | `Qiwi Chee — Lullabies (clip officiel)` | Assemblé manuellement (pas un template) — à éclater en `{artist} — {title} ({descriptor})` pour la traduction. |
 | i17 | `src/data/releases.ts:20` | `Single — clip officiel` | Type énuméré + descripteur libre concaténés par ` — `. Voir §5 releases. |
 | i18 | `src/data/releases.ts:36` | `Album · 6 titres` | Type + compte : `· 6 titres` est [plural]. |

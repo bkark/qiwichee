@@ -89,10 +89,13 @@ export async function onFanLogin(supabase: ServerClient, user: User): Promise<st
       }
       const res = await sendMail({
         to,
-        subject: 'Atelier — nouvelle inscription',
+        subject: '[Atelier] Nouvelle inscription',
         text: [
           `Email               : ${email}`,
           `E-mails d’annonce   : ${hasOptedIn ? 'oui' : 'non'}`,
+          '',
+          '---',
+          'Origine : inscription à l’Atelier de qiwichee.com, adresse confirmée.',
         ].join('\n'),
       })
       if (!res.ok) console.error('[onFanLogin] notification non envoyée :', res.error)

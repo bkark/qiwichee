@@ -79,6 +79,7 @@ const musicReleasesSchema = [
     "@context": "https://schema.org",
     "@type": "MusicAlbum",
     name: "Hybrid Fruit",
+    albumReleaseType: "https://schema.org/EPRelease",
     numTracks: 6,
     datePublished: "2024-10-27",
     byArtist,

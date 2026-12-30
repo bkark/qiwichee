@@ -47,18 +47,18 @@ Scopes principaux dérivés de la structure réelle du produit :
 |---|---|---|---|---|---|---|---|
 | 1 | `src/app/layout.tsx:21` | `%s \| Qiwi Chee` | Modèle de titre d'onglet (Next.js `title.template`) | B | `meta.title.template` | [seo] [interp] | non |
 | 2 | `src/app/layout.tsx:22` | `Qiwi Chee — Pop alternative` | Titre par défaut (page d'accueil, onglet + Google) | B | `meta.title.default` | [seo] [interp] | non |
-| 3 | `src/app/layout.tsx:24-25` | `Autrice-compositrice-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.` | Meta description (Google snippet, OG) — identique dans layout et contact/page.tsx | B | `meta.description` | [seo] [épicène] | non |
+| 3 | `src/app/layout.tsx:24-25` | `Auteure-compositeure-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.` | Meta description (Google snippet, OG) — identique dans layout et contact/page.tsx | B | `meta.description` | [seo] [épicène] | non |
 | 4 | `src/app/layout.tsx:33` | `Qiwi Chee — Pop alternative` | OpenGraph title (partage social) | B | `meta.og.title` | [seo] [interp] | non |
 | 5 | `src/app/page.tsx:120` | `Primary` | `aria-label` de la `<nav>` principale | A | `nav.primary.aria_label` | [a11y] ⚠️ DETTE A11Y — chaîne en anglais sur site français | non |
 | 6 | `src/app/page.tsx:123` | `Qiwi Chee` | Nom de l'artiste en marque dans la nav (logo textuel) | B | `artist.name` | — | non |
 | 7 | `src/app/page.tsx:127` | `Musique` | Lien nav vers la section #music | A | `nav.music` | — | non |
 | 8 | `src/app/page.tsx:131` | `À propos` | Lien nav vers la section #about | A | `nav.about` | — | non |
-| 9 | `src/app/page.tsx:148` | `Autrice-compositrice-interprète indépendante. Pop alternative, en français et en anglais.` | Accroche sous le h1 de la page d'accueil | B | `hero.tagline` | [épicène] | non |
+| 9 | `src/app/page.tsx:148` | `Auteure-compositeure-interprète indépendante. Pop alternative, en français et en anglais.` | Accroche sous le h1 de la page d'accueil | B | `hero.tagline` | [épicène] | non |
 | 10 | `src/app/page.tsx:159` | `À propos` | Titre h2 de la section biographie | A | `section.about.heading` | — | non |
 | 11 | `src/app/page.tsx:170` | `Musique` | Titre h2 de la section sorties | A | `section.music.heading` | — | non |
 | 12 | `src/app/page.tsx:52` | `Le clip officiel de Lullabies par Qiwi Chee.` | `description` du JSON-LD VideoObject (lu par crawlers/IA) | C | `release.lullabies.jsonld.description` | [seo] [interp] | non |
 | 13 | `src/app/contact/page.tsx:20` | `Contact` | Titre de la page /contact (devient « Contact \| Qiwi Chee » via template) | A | `contact.meta.title` | [seo] | non |
-| 14 | `src/app/contact/page.tsx:22-23` | `Contacter Qiwi Chee — booking, presse, collaborations. Autrice-compositrice-interprète indépendante basée à Paris.` | Meta description de /contact | B | `contact.meta.description` | [seo] [interp] [épicène] | non |
+| 14 | `src/app/contact/page.tsx:22-23` | `Contacter Qiwi Chee — booking, presse, collaborations. Auteure-compositeure-interprète indépendante basée à Paris.` | Meta description de /contact | B | `contact.meta.description` | [seo] [interp] [épicène] | non |
 | 15 | `src/app/contact/page.tsx:28` | `Contact — Qiwi Chee` | OpenGraph title de /contact | B | `contact.meta.og_title` | [seo] [interp] | non |
 | 16 | `src/app/contact/page.tsx:29` | `Booking, presse, collaborations.` | OpenGraph description de /contact | A | `contact.meta.og_description` | [seo] | non |
 | 17 | `src/app/contact/page.tsx:57` | `← Qiwi Chee` | Lien retour vers la page d'accueil depuis /contact | B | `contact.back` | [interp] | non |

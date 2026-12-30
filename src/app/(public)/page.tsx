@@ -14,7 +14,7 @@ const artist = {
   url: "https://qiwichee.com",
   genre: "Pop alternative",
   description:
-    "Autrice-compositrice-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.",
+    "Auteure-compositeure-interprète indépendante, basée à Paris. Pop alternative franco-algérienne-américaine, en français et en anglais.",
   // sameAs = verified official profiles. Identity-linking for search + AI.
   sameAs: [
     "https://open.spotify.com/artist/4Bu89sfVzy14qW0dK8Ugbs",
@@ -137,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             Qiwi Chee
           </h1>
           <p className="mt-4 max-w-xl text-lg text-muted">
-            Autrice-compositrice-interprète indépendante. Pop alternative, en français et en anglais.
+            Auteure-compositeure-interprète indépendante. Pop alternative, en français et en anglais.
           </p>
         </section>
 

@@ -19,7 +19,7 @@ import { CONTACT_EMAIL } from '@/lib/constants'
 export const metadata: Metadata = {
   title: 'Contact',   // devient « Contact | Qiwi Chee » via le template du layout
   description:
-    'Contacter Qiwi Chee — booking, presse, collaborations. Autrice-compositrice-interprète indépendante basée à Paris.',
+    'Contacter Qiwi Chee — booking, presse, collaborations. Auteure-compositeure-interprète indépendante basée à Paris.',
   // ⚠️ SURCHARGE OBLIGATOIRE. Le layout déclare un canonical en dur vers
   //    https://qiwichee.com : sans cette ligne, /contact se déclarerait
   //    canonique vers la page d'accueil et ne serait jamais indexée.
